@@ -5,37 +5,26 @@ export async function GET(request, { params }) {
     const pathSegments = params.path;
     const filePath = pathSegments.join("/");
 
-    // Only allow access to public-files folder
-    if (!filePath.startsWith("public-files/")) {
+    // Only allow access to public-files folder and block path traversal
+    if (!filePath.startsWith("public-files/") || filePath.includes("..")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Construct Firebase Storage URL
     const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+    if (!bucketName) {
+      return NextResponse.json({ error: "Storage bucket not configured" }, { status: 500 });
+    }
+
     const encodedPath = encodeURIComponent(filePath);
     const storageUrl = `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodedPath}?alt=media`;
 
-    // Fetch the file from Firebase Storage
-    const response = await fetch(storageUrl);
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: "File not found" },
-        { status: response.status }
-      );
-    }
-
-    // Get the file content
-    const fileBuffer = await response.arrayBuffer();
-    const contentType = response.headers.get("content-type") || "application/octet-stream";
-
-    // Return the file with appropriate headers
-    return new NextResponse(fileBuffer, {
-      status: 200,
+    // Redirect directly to Google Storage CDN so large files never buffer in Serverless RAM
+    // or incur double Vercel Fast Origin + Fast Data Transfer charges.
+    return NextResponse.redirect(storageUrl, {
+      status: 307,
       headers: {
-        "Content-Type": contentType,
-        "Content-Disposition": "inline", // Display in browser, not download
-        "Cache-Control": "public, max-age=3600", // Cache for 1 hour
+        "Cache-Control":
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
       },
     });
   } catch (error) {

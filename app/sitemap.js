@@ -7,6 +7,8 @@ import {
 import { getAllTests } from '@/lib/personality-test';
 import { absoluteUrl, languageAlternates } from '@/lib/seo';
 
+export const revalidate = 3600;
+
 // Public pages only. Login, profile, tickets, admin and the live game screens are
 // noindex and stay out of the sitemap. Google ignores changeFrequency and priority,
 // and lastModified is only sent when a document really has one.

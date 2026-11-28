@@ -2,8 +2,7 @@
 import 'server-only';
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { db } from "../../../firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { getFirestore } from "@/utils/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 export const runtime = 'nodejs';
@@ -18,10 +17,13 @@ export async function POST(request) {
       return NextResponse.json({ message: "Admin email required for authorization" }, { status: 401 });
     }
 
-    const adminRef = doc(db, "admins", adminEmail);
-    const adminSnap = await getDoc(adminRef);
+    const firestore = getFirestore();
+    if (!firestore) {
+      return NextResponse.json({ message: "Server configuration error" }, { status: 500 });
+    }
 
-    if (!adminSnap.exists()) {
+    const adminSnap = await firestore.doc(`admins/${adminEmail}`).get();
+    if (!adminSnap.exists) {
       return NextResponse.json({ message: "Unauthorized: Invalid admin email" }, { status: 403 });
     }
 
@@ -46,9 +48,6 @@ export async function POST(request) {
         rejectUnauthorized: false
       },
     });
-
-    // Verify transporter setup
-    await transporter.verify();
 
     const mailOptions = {
       from: process.env.EMAIL_USER,

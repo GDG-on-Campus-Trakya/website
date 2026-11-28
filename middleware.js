@@ -59,8 +59,10 @@ const ALLOWED_BOTS = [
 
 // Pages that exist only for signed-in users or live sessions: never index them.
 // Crawling is not blocked in robots.txt (except /admin), so crawlers can read this header.
-const PRIVATE_PATHS =
+const NOINDEX_PATHS =
   /^\/(?:en\/)?(?:admin|login|profile|tickets|welcome|quiz|poll|game|social\/upload)(?:\/|$)/;
+const PRIVATE_NO_STORE_PATHS =
+  /^\/(?:en\/)?(?:admin|profile|tickets|quiz|poll|social\/upload)(?:\/|$)/;
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -110,8 +112,10 @@ export function middleware(request) {
 
   const response = handleI18nRouting(request);
   response.headers.set('X-DNS-Prefetch-Control', 'on');
-  if (PRIVATE_PATHS.test(pathname)) {
+  if (NOINDEX_PATHS.test(pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  if (PRIVATE_NO_STORE_PATHS.test(pathname)) {
     response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   }
   response.headers.set('X-Content-Type-Options', 'nosniff');

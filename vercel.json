@@ -49,7 +49,7 @@
       ]
     },
     {
-      "source": "/api/:path*",
+      "source": "/api/(admin|deleteAccount|health|qrCode|sendEmail|quiz)/:path*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -58,15 +58,29 @@
       ]
     },
     {
-      "source": "/(admin|profile|login|welcome)/:path*",
+      "source": "/api/(deleteAccount|health|qrCode|sendEmail)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/(admin|profile|login)/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/welcome",
+      "headers": [
         {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, must-revalidate, max-age=0"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
@@ -88,21 +102,6 @@
       ],
       "destination": "https://www.gdgoncampustu.com/:path*",
       "permanent": true
-    },
-    {
-      "source": "/wp-admin",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/wp-login.php",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/.env",
-      "destination": "/",
-      "permanent": false
     }
   ],
   "trailingSlash": false,

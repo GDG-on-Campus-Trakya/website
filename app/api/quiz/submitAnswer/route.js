@@ -1,6 +1,25 @@
 import { NextResponse } from "next/server";
 import { getDatabase, getFirestore, verifyIdToken } from "@/utils/firebaseAdmin";
 
+const QUIZ_CACHE_TTL_MS = 5 * 60 * 1000;
+const quizCache = new Map();
+
+async function getQuizCached(firestoreAdmin, quizId) {
+  const now = Date.now();
+  const cached = quizCache.get(quizId);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
+  const quizDoc = await firestoreAdmin.doc(`quizzes/${quizId}`).get();
+  if (!quizDoc.exists) return null;
+  const data = quizDoc.data();
+  if (quizCache.size > 50) {
+    quizCache.clear();
+  }
+  quizCache.set(quizId, { data, expiresAt: now + QUIZ_CACHE_TTL_MS });
+  return data;
+}
+
 const clampNumber = (value, min, max) => {
   const num = Number(value);
   if (!Number.isFinite(num)) return min;
@@ -47,38 +66,51 @@ export async function POST(request) {
       return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
     }
 
+    // Fetch only the narrow game metadata fields + this single player node in parallel
+    // instead of downloading the entire games/${gameId} tree (all players & all answers).
     const gameRef = dbAdmin.ref(`games/${gameId}`);
-    const gameSnapshot = await gameRef.get();
+    const [statusSnap, currentQuestionSnap, quizIdSnap, playerSnap] = await Promise.all([
+      gameRef.child("status").get(),
+      gameRef.child("currentQuestion").get(),
+      gameRef.child("quizId").get(),
+      gameRef.child(`players/${playerId}`).get(),
+    ]);
 
-    if (!gameSnapshot.exists()) {
+    if (!statusSnap.exists()) {
       return NextResponse.json({ error: "Game not found" }, { status: 404 });
     }
 
-    const game = gameSnapshot.val();
-
-    if (game.status !== "playing") {
+    if (statusSnap.val() !== "playing") {
       return NextResponse.json({ error: "Game not in playing state" }, { status: 400 });
     }
 
-    const currentQuestionIndex = game.currentQuestion;
+    const currentQuestionIndex = currentQuestionSnap.val();
     const requestedQuestionIndex = Number(questionIndex);
 
     if (!Number.isInteger(requestedQuestionIndex) || requestedQuestionIndex !== currentQuestionIndex) {
       return NextResponse.json({ error: "Question index mismatch" }, { status: 400 });
     }
 
-    if (!game.quizId) {
+    const quizId = quizIdSnap.val();
+    if (!quizId) {
       return NextResponse.json({ error: "Quiz reference missing" }, { status: 400 });
     }
 
-    const quizDoc = await firestoreAdmin.doc(`quizzes/${game.quizId}`).get();
-    if (!quizDoc.exists) {
+    if (!playerSnap.exists()) {
+      return NextResponse.json({ error: "Player not found" }, { status: 404 });
+    }
+
+    const player = playerSnap.val();
+    if (player.answers && player.answers[requestedQuestionIndex]) {
+      return NextResponse.json({ error: "Already answered" }, { status: 400 });
+    }
+
+    const quiz = await getQuizCached(firestoreAdmin, quizId);
+    if (!quiz) {
       return NextResponse.json({ error: "Quiz not found" }, { status: 404 });
     }
 
-    const quiz = quizDoc.data();
     const question = quiz?.questions?.[requestedQuestionIndex];
-
     if (!question) {
       return NextResponse.json({ error: "Question not found" }, { status: 404 });
     }
@@ -88,7 +120,6 @@ export async function POST(request) {
       return NextResponse.json({ error: "Invalid answer" }, { status: 400 });
     }
 
-    // Validate answer index is within bounds of available options
     if (selectedAnswerIndex < 0 || selectedAnswerIndex >= question.options.length) {
       return NextResponse.json({ error: "Geçersiz cevap indeksi" }, { status: 400 });
     }
@@ -96,20 +127,6 @@ export async function POST(request) {
     const isCorrect = selectedAnswerIndex === question.correctAnswer;
     const safeTimeSpent = clampNumber(timeSpent, 0, Number(question.timeLimit) || 0);
     const pointsEarned = calculateServerScore(question.timeLimit, safeTimeSpent, isCorrect);
-
-    const playerRef = dbAdmin.ref(`games/${gameId}/players/${playerId}`);
-    const playerSnapshot = await playerRef.get();
-
-    if (!playerSnapshot.exists()) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-
-    const player = playerSnapshot.val();
-
-    if (player.answers && player.answers[requestedQuestionIndex]) {
-      return NextResponse.json({ error: "Already answered" }, { status: 400 });
-    }
-
     const currentScore = player.score || 0;
 
     const updates = {};
@@ -134,4 +151,3 @@ export async function POST(request) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
-
