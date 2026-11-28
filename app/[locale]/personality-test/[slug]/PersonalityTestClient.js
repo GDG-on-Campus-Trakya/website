@@ -131,6 +131,8 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
   const advancing = useRef(false);
   const moved = useRef(false);
   const testPath = useRef(null);
+  const storyCacheRef = useRef(new Map());
+  const storyKeyRef = useRef(null);
 
   useEffect(() => {
     setCanNativeShare(typeof navigator.share === "function");
@@ -223,26 +225,42 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
     return () => window.removeEventListener("keydown", onKey);
   }, [stage, current, choose, testData]);
 
-  // Make the story image as soon as the result shows, so sharing it is one tap (iOS only opens
-  // the share sheet straight from a tap).
+  const storyKey = result ? `${slug}:${result.slug}:${locale}` : null;
+
   useEffect(() => {
-    if (stage !== "result" || !result) return;
-    let cancelled = false;
-    setStory({ status: "loading", blob: null });
-    fetch(`/api/personality-test/${encodeURIComponent(slug)}/${encodeURIComponent(result.slug)}?format=story&locale=${locale}`)
+    storyKeyRef.current = storyKey;
+    return () => {
+      storyKeyRef.current = null;
+    };
+  }, [storyKey]);
+
+  // Fetch the story image on demand (hover/focus warmup or click) and cache the promise per result.
+  const loadStory = useCallback(() => {
+    if (!result || !storyKey) return Promise.resolve(null);
+    const cached = storyCacheRef.current.get(storyKey);
+    if (cached) return cached;
+
+    const url = `/api/personality-test/${encodeURIComponent(slug)}/${encodeURIComponent(result.slug)}?format=story&locale=${locale}`;
+    const promise = fetch(url)
       .then((response) => {
         if (!response.ok) throw new Error(`Story image: ${response.status}`);
         return response.blob();
       })
-      .then((blob) => !cancelled && setStory({ status: "ready", blob }))
+      .then((blob) => {
+        if (storyKeyRef.current === storyKey) {
+          setStory({ status: "ready", blob });
+        }
+        return blob;
+      })
       .catch((error) => {
         console.error(error);
-        if (!cancelled) setStory({ status: "failed", blob: null });
+        storyCacheRef.current.delete(storyKey);
+        return null;
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [stage, result, slug, locale]);
+
+    storyCacheRef.current.set(storyKey, promise);
+    return promise;
+  }, [result, slug, locale, storyKey]);
 
   const restart = () => {
     setAnswers([]);
@@ -324,18 +342,42 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
     const shareText = () => copy.shareText(result.title, testTitle);
     const fileName = `${slug}-${result.slug}.png`;
 
+    const warmStory = () => {
+      if (story.status === "idle") {
+        loadStory().then((blob) => {
+          if (blob && storyKeyRef.current === storyKey) {
+            setStory({ status: "ready", blob });
+          }
+        });
+      }
+    };
+
     const shareStory = async () => {
-      if (!story.blob) return;
-      const file = new File([story.blob], fileName, { type: story.blob.type || "image/png" });
+      let blob = story.blob;
+      if (!blob) {
+        setStory({ status: "loading", blob: null });
+        blob = await loadStory();
+        if (!blob) {
+          if (storyKeyRef.current === storyKey) {
+            setStory({ status: "failed", blob: null });
+          }
+          return;
+        }
+        if (storyKeyRef.current === storyKey) {
+          setStory({ status: "ready", blob });
+        }
+      }
+      const file = new File([blob], fileName, { type: blob.type || "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file] });
-        } catch {
-          // Closing the share sheet rejects too; nothing to report.
+          return;
+        } catch (error) {
+          // Closing the share sheet rejects with AbortError; nothing to report.
+          if (error?.name === "AbortError") return;
         }
-        return;
       }
-      const url = URL.createObjectURL(story.blob);
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = fileName;
@@ -377,13 +419,19 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 {story.status !== "failed" && (
-                  <Button size="lg" onClick={shareStory} disabled={story.status !== "ready"} loading={story.status === "loading"}>
+                  <Button
+                    size="lg"
+                    onClick={shareStory}
+                    onPointerEnter={warmStory}
+                    onFocus={warmStory}
+                    loading={story.status === "loading"}
+                  >
                     <Download aria-hidden="true" />
                     {copy.story}
                   </Button>
                 )}
                 {canNativeShare && (
-                  <Button size="lg" variant="outline" onClick={shareNatively}>
+                  <Button size="lg" variant="outline" onClick={shareNatively} onPointerEnter={warmStory} onFocus={warmStory}>
                     <Share2 aria-hidden="true" />
                     {copy.nativeShare}
                   </Button>

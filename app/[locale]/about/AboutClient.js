@@ -232,6 +232,7 @@ export default function AboutPage() {
               alt={teamData.organizer.title}
               fill
               priority
+              unoptimized
               sizes="(min-width: 1152px) 440px, (min-width: 768px) 40vw, 100vw"
               className="pointer-events-none object-cover"
             />
@@ -255,6 +256,7 @@ export default function AboutPage() {
               src={teamData.board.image}
               alt={teamData.board.title}
               fill
+              unoptimized
               sizes="(min-width: 1152px) 440px, (min-width: 768px) 40vw, 100vw"
               className="pointer-events-none object-cover"
             />
@@ -295,6 +297,7 @@ export default function AboutPage() {
                         src={member.image}
                         alt={member.title}
                         fill
+                        unoptimized
                         sizes="(min-width: 1152px) 340px, (min-width: 768px) 30vw, 45vw"
                         className="pointer-events-none object-cover object-top"
                       />
@@ -341,6 +344,7 @@ export default function AboutPage() {
                   src={selectedImage.src}
                   alt={selectedImage.title}
                   fill
+                  unoptimized
                   sizes="(min-width: 768px) 768px, 100vw"
                   className="pointer-events-none object-contain"
                 />

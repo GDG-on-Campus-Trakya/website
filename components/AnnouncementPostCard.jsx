@@ -96,6 +96,7 @@ export default function AnnouncementPostCard({
         >
           <Link
             href={href}
+            prefetch={false}
             className="rounded-sm after:absolute after:inset-0 group-hover:underline group-hover:decoration-brand group-hover:decoration-2 group-hover:underline-offset-4"
           >
             {title}

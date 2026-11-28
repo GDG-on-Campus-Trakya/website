@@ -7,7 +7,6 @@ import { useLocale } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePostLike } from "@/components/usePostLike";
-import { canOptimizeImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { socialUtils } from "@/utils/socialUtils";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -100,7 +99,7 @@ export default function PostCard({
           alt={post.description || ""}
           fill
           sizes={sizes}
-          unoptimized={!canOptimizeImage(post.imageUrl)}
+          unoptimized
           className="object-cover transition-opacity duration-micro ease-out group-hover:opacity-90"
         />
         {post.isHidden && (

@@ -23,7 +23,7 @@ import { getEventStart } from "@/utils/eventTime";
 import { relativeDay } from "@/utils/eventCalendar";
 import { formatLocalizedDate, getLocalizedField, withYearIfNotCurrent } from "@/utils/localeUtils";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 const COPY = {
   tr: {

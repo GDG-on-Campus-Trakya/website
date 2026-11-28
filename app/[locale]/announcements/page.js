@@ -5,8 +5,8 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import AnnouncementsClient from "./AnnouncementsClient";
 
-// Announcements come from Firestore; refresh the static page every 10 minutes.
-export const revalidate = 600;
+// Announcements come from Firestore; refresh the static page every hour.
+export const revalidate = 3600;
 
 const PAGE_SIZE = 12;
 

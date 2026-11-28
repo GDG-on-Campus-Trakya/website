@@ -12,7 +12,7 @@ import { baseUrl, buildMetadata } from "@/lib/seo";
 import { getLocalizedField } from "@/utils/localeUtils";
 import { ResultCard, TestCard } from "@/components/personality/cards";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 const COPY = {
   tr: {

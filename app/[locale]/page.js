@@ -3,8 +3,8 @@ import Landing from "@/components/landing/Landing";
 import { getHomeData } from "@/lib/home-data";
 import { pageMetadata } from "@/lib/page-meta";
 
-// Events and announcements come from Firestore; refresh the static page every 10 minutes.
-export const revalidate = 600;
+// Events and announcements come from Firestore; refresh the static page every hour.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;

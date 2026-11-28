@@ -390,6 +390,7 @@ export default function AnnouncementForm({ announcement = null, onClose, onSucce
                   alt="Preview"
                   width={600}
                   height={400}
+                  unoptimized
                   className="aspect-[16/9] w-full rounded object-cover"
                 />
                 <Button

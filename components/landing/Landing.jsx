@@ -212,6 +212,7 @@ export default function Landing({ data, locale, seo }) {
             renderItem={(event, index, copyOfLoop) => (
               <Link
                 href={eventHref(event)}
+                prefetch={false}
                 tabIndex={copyOfLoop ? -1 : undefined}
                 aria-label={copyOfLoop ? undefined : eventName(event, locale)}
                 className="block w-40 rounded md:w-52"
@@ -327,6 +328,7 @@ export default function Landing({ data, locale, seo }) {
               renderItem={(event, index, copyOfLoop) => (
                 <Link
                   href={eventHref(event)}
+                  prefetch={false}
                   tabIndex={copyOfLoop ? -1 : undefined}
                   className="flex items-center gap-8 whitespace-nowrap rounded-sm font-display text-4xl font-extrabold tracking-tight hover:underline hover:decoration-4 hover:underline-offset-8 md:gap-12 md:text-6xl"
                 >
@@ -347,7 +349,7 @@ export default function Landing({ data, locale, seo }) {
               <ul className="mt-4 space-y-3">
                 {announcements.map((item) => (
                   <li key={item.id}>
-                    <Link href={`/announcements/${item.id}`} className="group block rounded-lg bg-paper-2 p-4 hover:bg-paper-3">
+                    <Link href={`/announcements/${item.id}`} prefetch={false} className="group block rounded-lg bg-paper-2 p-4 hover:bg-paper-3">
                       {item.createdAt && (
                         <time dateTime={item.createdAt} className="block font-outlier text-xs capitalize text-muted-foreground">
                           {shortDate(item.createdAt, locale)}

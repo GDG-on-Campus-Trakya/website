@@ -3,8 +3,8 @@ import { pageMetadata } from "@/lib/page-meta";
 import { getAllEvents } from "@/lib/content-data";
 import SocialClient from "./SocialClient";
 
-// Event names and dates for the board's headings; refreshed every 10 minutes like /events.
-export const revalidate = 600;
+// Event names and dates for the board's headings; refreshed every hour like /events.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;

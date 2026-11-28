@@ -261,6 +261,7 @@ function EventsPageContent({ initialEvents, serverNow }) {
                   <li key={event.docId ?? event.id}>
                     <Link
                       href={eventHref(event)}
+                      prefetch={false}
                       className="group grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-5 border-b border-rule py-4 transition-colors duration-micro ease-out hover:bg-paper-2 sm:grid-cols-[4rem_minmax(0,1fr)_auto]"
                     >
                       <DateBlock date={start} locale={locale} compact />
@@ -362,7 +363,7 @@ function EventsPageContent({ initialEvents, serverNow }) {
                 </li>,
                 ...term.entries.map(({ event, start }, index) => (
                   <li key={event.docId ?? event.id} className="min-w-0">
-                    <Link href={eventHref(event)} className="group block rounded-sm focus-visible:outline-offset-4">
+                    <Link href={eventHref(event)} prefetch={false} className="group block rounded-sm focus-visible:outline-offset-4">
                       <Poster
                         event={event}
                         name={name(event)}

@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/page";
-import { canOptimizeImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { formatLocalizedDate, getLocalizedField } from "@/utils/localeUtils";
 import { socialUtils } from "@/utils/socialUtils";
@@ -115,7 +114,7 @@ function Avatar({ src, className }) {
           alt=""
           fill
           sizes="40px"
-          unoptimized={!canOptimizeImage(src)}
+          unoptimized
           className="object-cover"
         />
       ) : (
@@ -298,7 +297,7 @@ export default function PostModal({
                 fill
                 priority
                 sizes="(min-width: 768px) 60vw, 100vw"
-                unoptimized={!canOptimizeImage(post.imageUrl)}
+                unoptimized
                 className="object-contain"
               />
               {onPrev && (

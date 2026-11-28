@@ -5,8 +5,8 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 import EventsClient from "./EventsClient";
 
-// Events come from Firestore; refresh the static page every 10 minutes.
-export const revalidate = 600;
+// Events come from Firestore; refresh the static page every hour.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;

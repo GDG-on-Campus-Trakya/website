@@ -5,7 +5,7 @@ import { getLocalizedField } from "@/utils/localeUtils";
 import JsonLd from "@/components/JsonLd";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 export async function generateStaticParams() {
   const tests = await getAllTests();

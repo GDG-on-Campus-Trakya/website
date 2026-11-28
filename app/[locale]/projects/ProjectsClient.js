@@ -122,6 +122,7 @@ export default function ProjectsClient({ initialProjects = null }) {
               <li key={project.docId ?? project.id}>
                 <Link
                   href={`/projects/${project.docId ?? project.id}`}
+                  prefetch={false}
                   className={`group grid gap-x-6 gap-y-4 border-b border-rule py-6 transition-colors duration-micro ease-out hover:bg-paper-2 ${
                     project.imageUrl
                       ? "sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]"

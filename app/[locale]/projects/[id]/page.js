@@ -11,7 +11,7 @@ import {
 import { getLocalizedField } from "@/utils/localeUtils";
 import ProjectDetailClient from "./ProjectDetailClient";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 export async function generateStaticParams() {
   const projects = await getProjects();

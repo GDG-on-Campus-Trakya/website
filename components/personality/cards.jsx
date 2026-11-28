@@ -16,6 +16,7 @@ export function TestCard({ test, title, description, questionsLabel, startLabel,
   return (
     <Link
       href={`/personality-test/${test.slug}`}
+      prefetch={false}
       className="group flex h-full overflow-hidden rounded-lg bg-paper-2 transition-colors duration-micro ease-out hover:bg-paper-3 sm:flex-col"
     >
       <span className={`block w-1.5 shrink-0 sm:h-1.5 sm:w-auto ${MARKS[index % 4]}`} aria-hidden="true" />

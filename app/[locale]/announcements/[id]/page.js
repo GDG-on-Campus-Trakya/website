@@ -15,7 +15,7 @@ import { absoluteUrl } from "@/lib/seo";
 import { getLocalizedField } from "@/utils/localeUtils";
 import AnnouncementDetailClient from "./AnnouncementDetailClient";
 
-export const revalidate = 600;
+export const revalidate = 21600;
 
 export async function generateStaticParams() {
   const announcements = await getPublishedAnnouncements();
