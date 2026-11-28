@@ -2,6 +2,11 @@ import { collection, addDoc, getDocs, doc, deleteDoc, updateDoc, Timestamp } fro
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { db } from "../firebase";
 import { storage } from "../lib/firebase/storage";
+import {
+  compressImage,
+  generateFileName,
+  IMMUTABLE_CACHE_CONTROL,
+} from "./imageUtils";
 import { logger } from "./logger";
 
 /**
@@ -33,11 +38,15 @@ export const createDataset = async (datasetData) => {
  */
 export const uploadDatasetImage = async (file, datasetId) => {
   try {
-    const timestamp = Date.now();
-    const fileName = `${timestamp}_${file.name}`;
+    const compressedFile = await compressImage(file, "poll");
+    const contentType = compressedFile.type || "image/webp";
+    const fileName = generateFileName(compressedFile.name, "", contentType);
     const storageRef = ref(storage, `poll-datasets/${datasetId}/${fileName}`);
 
-    await uploadBytes(storageRef, file);
+    await uploadBytes(storageRef, compressedFile, {
+      contentType,
+      cacheControl: IMMUTABLE_CACHE_CONTROL,
+    });
     const url = await getDownloadURL(storageRef);
 
     return url;

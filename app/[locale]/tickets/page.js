@@ -466,19 +466,30 @@ export default function TicketsPage() {
     );
     const { storage } = await import("@/lib/firebase/storage");
 
+    const { compressImage, generateFileName, IMMUTABLE_CACHE_CONTROL } = await import(
+      "@/utils/imageUtils"
+    );
+    const compressibleTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
     for (const file of files) {
-      const fileRef = ref(
-        storage,
-        `tickets/${user.uid}/${Date.now()}-${file.name}`
-      );
-      const snapshot = await uploadBytes(fileRef, file);
+      const uploadFile = compressibleTypes.has(file.type)
+        ? await compressImage(file, "ticket")
+        : file;
+      const fileName = compressibleTypes.has(file.type)
+        ? generateFileName(uploadFile.name, "", uploadFile.type)
+        : `${Date.now()}-${file.name}`;
+      const fileRef = ref(storage, `tickets/${user.uid}/${fileName}`);
+      const snapshot = await uploadBytes(fileRef, uploadFile, {
+        contentType: uploadFile.type || "application/octet-stream",
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+      });
       const downloadURL = await getDownloadURL(snapshot.ref);
 
       attachments.push({
-        name: file.name,
+        name: uploadFile.name,
         url: downloadURL,
-        size: file.size,
-        type: file.type,
+        size: uploadFile.size,
+        type: uploadFile.type,
         uploadedAt: new Date().toISOString(),
       });
     }

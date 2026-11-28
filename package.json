@@ -4,9 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev --experimental-https --experimental-https-key ./certificates/localhost-key.pem --experimental-https-cert ./certificates/localhost.pem",
+    "prebuild": "node tools/compress-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "node --test tests/*.cjs",
+    "compress:images": "node tools/compress-images.mjs",
+    "compress:images:check": "node tools/compress-images.mjs --check",
     "analyze": "ANALYZE=true next build"
   },
   "dependencies": {
@@ -39,6 +43,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
     "uuid": "^11.0.3",

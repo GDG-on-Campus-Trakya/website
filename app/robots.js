@@ -30,7 +30,7 @@ export default function robots() {
       },
       {
         userAgent: '*',
-        allow: '/',
+        allow: ['/', '/og/', '/api/personality-test/'],
         disallow: ['/api/', '/admin', '/en/admin']
       }
     ],

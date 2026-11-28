@@ -1,6 +1,5 @@
 import {
   ref,
-  uploadBytes,
   getDownloadURL,
   deleteObject,
   uploadBytesResumable,
@@ -10,13 +9,31 @@ import {
   compressImage,
   validateImageFile,
   generateFileName,
+  IMMUTABLE_CACHE_CONTROL,
 } from "./imageUtils";
 import { logger } from "./logger";
 
-export const uploadImage = async (file, folder = "images", prefix = "") => {
+function presetForFolder(folder = "") {
+  if (folder.startsWith("profiles")) return "avatar";
+  if (
+    folder.startsWith("events") ||
+    folder.startsWith("club-announcements") ||
+    folder.startsWith("projects") ||
+    folder.startsWith("personality_tests")
+  ) {
+    return "poster";
+  }
+  if (folder.startsWith("posts") || folder.startsWith("announcements")) return "social";
+  if (folder.startsWith("quiz-images")) return "quiz";
+  if (folder.startsWith("poll-datasets")) return "poll";
+  if (folder.startsWith("tickets")) return "ticket";
+  return "social";
+}
+
+export const uploadImage = async (file, folder = "images", prefix = "", options = null) => {
   try {
     // Import auth here to avoid circular dependency
-    const { auth } = await import("../firebase");
+    const { auth } = await import("../lib/firebase/auth");
 
     if (!auth.currentUser) {
       throw new Error("Resim yüklemek için oturum açmanız gerekiyor.");
@@ -24,16 +41,16 @@ export const uploadImage = async (file, folder = "images", prefix = "") => {
 
     validateImageFile(file);
 
-    const compressedFile = await compressImage(file);
-    const fileName = generateFileName(file.name, prefix);
+    const compressionSpec = options || presetForFolder(folder);
+    const compressedFile = await compressImage(file, compressionSpec);
+    const contentType = compressedFile.type || "image/jpeg";
+    const fileName = generateFileName(compressedFile.name, prefix, contentType);
     const storageRef = ref(storage, `${folder}/${fileName}`);
 
-    // Ensure content type is properly set - default to image/jpeg for safety
-    const contentType = compressedFile.type || 'image/jpeg';
-
-    // Use uploadBytesResumable for better reliability
+    // Unique timestamp+random filenames are immutable; cache for 1 year so CDN & browsers reuse them.
     const uploadTask = uploadBytesResumable(storageRef, compressedFile, {
-      contentType: contentType,
+      contentType,
+      cacheControl: IMMUTABLE_CACHE_CONTROL,
       customMetadata: {
         uploadedBy: auth.currentUser.uid,
         uploadedAt: new Date().toISOString(),
@@ -43,16 +60,13 @@ export const uploadImage = async (file, folder = "images", prefix = "") => {
     return new Promise((resolve, reject) => {
       uploadTask.on(
         "state_changed",
-        (snapshot) => {
-          const progress =
-            (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        },
+        () => {},
         (error) => {
           logger.error("Upload error details:", {
             code: error.code,
             message: error.message,
             customData: error.customData,
-            serverResponse: error.serverResponse
+            serverResponse: error.serverResponse,
           });
           reject(error);
         },
@@ -62,7 +76,7 @@ export const uploadImage = async (file, folder = "images", prefix = "") => {
             resolve({
               url: downloadURL,
               path: uploadTask.snapshot.ref.fullPath,
-              fileName: fileName,
+              fileName,
             });
           } catch (error) {
             reject(error);

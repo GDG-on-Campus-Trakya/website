@@ -336,12 +336,18 @@ export default function AdminPersonalityTestsPage() {
 
     setUploadingCover(true);
     try {
-      const timestamp = Date.now();
+      const { compressImage, generateFileName, IMMUTABLE_CACHE_CONTROL } = await import("@/utils/imageUtils");
+      const compressedFile = await compressImage(file, "poster");
+      const contentType = compressedFile.type || "image/webp";
+      const fileName = generateFileName(compressedFile.name, "", contentType);
       const storageRef = ref(
         storage,
-        `personality_tests/covers/${timestamp}_${file.name}`
+        `personality_tests/covers/${fileName}`
       );
-      await uploadBytes(storageRef, file);
+      await uploadBytes(storageRef, compressedFile, {
+        contentType,
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+      });
       const url = await getDownloadURL(storageRef);
       setFormData({ ...formData, imageUrl: url });
       toast.success(copy.coverUploaded);
@@ -385,12 +391,18 @@ export default function AdminPersonalityTestsPage() {
     }
 
     try {
-      const timestamp = Date.now();
+      const { compressImage, generateFileName, IMMUTABLE_CACHE_CONTROL } = await import("@/utils/imageUtils");
+      const compressedFile = await compressImage(file, "poster");
+      const contentType = compressedFile.type || "image/webp";
+      const fileName = generateFileName(compressedFile.name, "", contentType);
       const storageRef = ref(
         storage,
-        `personality_tests/results/${timestamp}_${file.name}`
+        `personality_tests/results/${fileName}`
       );
-      await uploadBytes(storageRef, file);
+      await uploadBytes(storageRef, compressedFile, {
+        contentType,
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+      });
       const url = await getDownloadURL(storageRef);
 
       setFormData({
