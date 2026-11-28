@@ -47,11 +47,12 @@ export default function CookieConsent() {
   useEffect(() => {
     if (!showBanner || !bannerRef.current) return undefined;
     const banner = bannerRef.current;
-    const pad = () => {
-      document.body.style.paddingBottom = `${banner.offsetHeight}px`;
-    };
-    pad();
-    const observer = new ResizeObserver(pad);
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      document.body.style.paddingBottom = `calc(${Math.ceil(height)}px + env(safe-area-inset-bottom))`;
+    });
     observer.observe(banner);
     return () => {
       observer.disconnect();

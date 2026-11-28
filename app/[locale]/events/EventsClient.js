@@ -10,8 +10,6 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { Link, useRouter } from "@/i18n/navigation";
 import EventSignup from "@/components/EventSignup";
 import { PageContainer, PageHeader } from "@/components/ui/page";
@@ -149,6 +147,7 @@ function EventsPageContent({ initialEvents, serverNow }) {
   const [events, setEvents] = useState(initialEvents);
   const [isClient, setIsClient] = useState(false);
   const [category, setCategory] = useState("all");
+  const [qrError, setQrError] = useState(null);
 
   useEffect(() => setIsClient(true), []);
 
@@ -233,9 +232,18 @@ function EventsPageContent({ initialEvents, serverNow }) {
       <Suspense fallback={null}>
         <LegacyLinkRedirect
           events={events}
-          onQrError={(key) => toast.error(copy[key])}
+          onQrError={setQrError}
         />
       </Suspense>
+
+      {qrError && (
+        <div
+          role="alert"
+          className="mb-6 rounded border border-error px-4 py-3 text-sm text-error"
+        >
+          {copy[qrError]}
+        </div>
+      )}
 
       {/* What is next comes first; with nothing scheduled it is one honest line, not a box. */}
       {nextEntry ? (
@@ -388,8 +396,6 @@ function EventsPageContent({ initialEvents, serverNow }) {
           </ul>
         </section>
       )}
-
-      <ToastContainer position="top-right" autoClose={4000} newestOnTop closeOnClick pauseOnHover theme="light" />
     </PageContainer>
   );
 }

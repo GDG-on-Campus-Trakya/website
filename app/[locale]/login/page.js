@@ -1,7 +1,7 @@
 "use client";
 import { forwardRef, useEffect, useState } from "react";
 import { auth, db, googleProvider } from "@/firebase";
-import { popupResolver, preparePopupSignIn } from "@/lib/firebase/auth";
+import { popupResolver, preparePopupSignIn } from "@/lib/firebase/popupAuth";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,

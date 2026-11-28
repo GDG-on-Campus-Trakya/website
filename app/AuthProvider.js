@@ -1,8 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
-import { useAuthState } from 'react-firebase-hooks/auth'
-import { auth } from '@/lib/firebase/auth'
 import { logger } from "@/utils/logger";
 
 const AccountContext = createContext({
@@ -18,13 +16,51 @@ const SIGNED_OUT = { uid: null, profile: null, role: null }
 // Switching language remounts the layout. Starting from the last account read in this tab shows
 // the photo and admin link at once instead of blinking while Firestore answers again.
 let lastAccount = SIGNED_OUT
+let lastUser = null
+let lastAuthResolved = false
 
 // The signed-in user with their profile document and admin role, read once for the whole
 // layout instead of separately by the navbar and each page.
 export default function AuthProvider({ children }) {
-  const [user, loading] = useAuthState(auth)
+  const [user, setUser] = useState(lastUser)
+  const [loading, setLoading] = useState(!lastAuthResolved)
   const locale = useLocale()
   const [account, setAccount] = useState(lastAccount)
+
+  useEffect(() => {
+    let active = true
+    let unsubscribe = null
+
+    Promise.all([import('firebase/auth'), import('@/lib/firebase/auth')])
+      .then(([{ onAuthStateChanged }, { auth }]) => {
+        if (!active) return
+        unsubscribe = onAuthStateChanged(
+          auth,
+          (nextUser) => {
+            lastUser = nextUser ?? null
+            lastAuthResolved = true
+            if (active) {
+              setUser(lastUser)
+              setLoading(false)
+            }
+          },
+          (error) => {
+            logger.warn("Auth state listener error:", error)
+            lastAuthResolved = true
+            if (active) setLoading(false)
+          }
+        )
+      })
+      .catch((error) => {
+        logger.warn("Failed to initialize auth:", error)
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
+  }, [])
 
   useEffect(() => {
     if (!user) {

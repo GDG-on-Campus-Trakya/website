@@ -1,8 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Analytics } from '@vercel/analytics/react';
+import dynamic from 'next/dynamic';
 import { getCookieConsent } from '@/utils/cookieConsent';
+
+const Analytics = dynamic(
+  () => import('@vercel/analytics/react').then((m) => m.Analytics),
+  { ssr: false }
+);
 
 export default function ConditionalAnalytics() {
   const [canTrack, setCanTrack] = useState(false);

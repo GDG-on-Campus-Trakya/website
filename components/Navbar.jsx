@@ -1,12 +1,10 @@
 "use client";
 
-import { signOut } from "firebase/auth";
 import Image from "next/image";
-import { useEffect, useState, useRef, Suspense } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { auth } from "@/lib/firebase/auth";
 import { useAccount } from "@/app/AuthProvider";
 import { logger } from "@/utils/logger";
 import IntentLink from "@/components/IntentLink";
@@ -29,7 +27,7 @@ function NavLink({ href, active, className = "", children, onClick }) {
   );
 }
 
-function NavbarContent() {
+export default function Navbar() {
   const { user, loading, profile, role: userRole } = useAccount();
   const [isMounted, setIsMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,6 +67,10 @@ function NavbarContent() {
 
   const handleSignOut = async () => {
     try {
+      const [{ signOut }, { auth }] = await Promise.all([
+        import("firebase/auth"),
+        import("@/lib/firebase/auth"),
+      ]);
       await signOut(auth);
       setProfileMenuOpen(false);
       setMenuOpen(false);
@@ -297,13 +299,5 @@ function NavbarContent() {
         </div>
       </div>
     </header>
-  );
-}
-
-export default function Navbar() {
-  return (
-    <Suspense fallback={<div className="h-14 lg:h-16" aria-hidden="true" />}>
-      <NavbarContent />
-    </Suspense>
   );
 }

@@ -5,15 +5,6 @@ import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useAccount } from "@/app/AuthProvider";
 import { logger } from "@/utils/logger";
-import {
-  doc,
-  getDoc,
-  updateDoc,
-  arrayUnion,
-  arrayRemove,
-  increment,
-} from "firebase/firestore";
-import { db } from "@/firebase";
 import { useLocale } from "next-intl";
 import {
   formatLocalizedDate,
@@ -100,7 +91,7 @@ export default function ProjectDetailClient({ initialProject = null }) {
   const copy = COPY[locale === "en" ? "en" : "tr"];
 
   const { user, profile } = useAccount();
-  // Server-rendered copy first; the effect below swaps in live likes, comments and views.
+  // Server-rendered copy first; only fall back to Firestore when the server did not provide one.
   const [project, setProject] = useState(initialProject);
   const [loading, setLoading] = useState(!initialProject);
   const viewCounted = useRef(false);
@@ -109,14 +100,21 @@ export default function ProjectDetailClient({ initialProject = null }) {
   const [sending, setSending] = useState(false);
   const [commentError, setCommentError] = useState(null);
   const [actionStatus, setActionStatus] = useState(null);
+  const hasProject = Boolean(project);
 
   useEffect(() => {
-    const fetchProject = async () => {
-      if (!params.id) return;
+    if (initialProject || !params.id) return undefined;
 
+    let active = true;
+    const fetchProject = async () => {
       try {
+        const [{ db }, { doc, getDoc }] = await Promise.all([
+          import("@/firebase"),
+          import("firebase/firestore"),
+        ]);
         const projectDoc = await getDoc(doc(db, "projects", params.id));
 
+        if (!active) return;
         if (projectDoc.exists()) {
           setProject({ id: projectDoc.id, ...projectDoc.data() });
         } else {
@@ -124,20 +122,26 @@ export default function ProjectDetailClient({ initialProject = null }) {
         }
       } catch (error) {
         logger.error("Error fetching project:", error);
-        if (!initialProject) setNotFound(true);
+        if (active) setNotFound(true);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchProject();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.id]);
+    return () => {
+      active = false;
+    };
+  }, [initialProject, params.id]);
 
   useEffect(() => {
+    if (!hasProject || !params.id || viewCounted.current) return undefined;
+
+    let cancelled = false;
     // One view per project per browser session, so reloading does not inflate the count.
+    // Deferred past hydration/LCP so Firestore does not compete with initial paint.
     const incrementViews = async () => {
-      if (!project || !params.id || viewCounted.current) return;
+      if (cancelled || viewCounted.current) return;
       viewCounted.current = true;
 
       const key = `project-viewed:${params.id}`;
@@ -149,6 +153,10 @@ export default function ProjectDetailClient({ initialProject = null }) {
       }
 
       try {
+        const [{ db }, { doc, updateDoc, increment }] = await Promise.all([
+          import("@/firebase"),
+          import("firebase/firestore"),
+        ]);
         await updateDoc(doc(db, "projects", params.id), {
           views: increment(1),
         });
@@ -157,8 +165,25 @@ export default function ProjectDetailClient({ initialProject = null }) {
       }
     };
 
-    incrementViews();
-  }, [project, params.id]);
+    let idleId;
+    const timeoutId = setTimeout(() => {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => {
+          incrementViews();
+        });
+      } else {
+        incrementViews();
+      }
+    }, 1500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+      if (idleId !== undefined && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, [hasProject, params.id]);
 
   const showStatus = (status) => {
     setActionStatus(status);
@@ -169,6 +194,10 @@ export default function ProjectDetailClient({ initialProject = null }) {
     if (!user || !project) return;
 
     try {
+      const [{ db }, { doc, updateDoc, arrayRemove, arrayUnion }] = await Promise.all([
+        import("@/firebase"),
+        import("firebase/firestore"),
+      ]);
       const projectRef = doc(db, "projects", params.id);
       const isLiked = project.likes?.includes(user.uid);
 
@@ -202,6 +231,10 @@ export default function ProjectDetailClient({ initialProject = null }) {
     setSending(true);
     setCommentError(null);
     try {
+      const [{ db }, { doc, updateDoc, arrayUnion }] = await Promise.all([
+        import("@/firebase"),
+        import("firebase/firestore"),
+      ]);
       const comment = {
         id: Date.now().toString(),
         text: newComment.trim(),
