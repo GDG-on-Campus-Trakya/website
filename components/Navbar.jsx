@@ -116,7 +116,7 @@ export default function Navbar() {
         width={36}
         height={36}
         className="h-8 w-8"
-        priority
+        loading="eager"
         // An SVG gains nothing from the image optimizer; serve the file as it is.
         unoptimized
       />
@@ -179,6 +179,8 @@ export default function Navbar() {
                   <img
                     src={userProfilePhoto}
                     alt=""
+                    width={36}
+                    height={36}
                     className="h-9 w-9 rounded-full border border-edge object-cover"
                   />
                 </button>

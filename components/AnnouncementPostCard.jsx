@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Trash2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { canOptimizeImage } from '@/lib/images';
 import {
   formatLocalizedDate,
   getLocalizedField,
@@ -66,11 +67,13 @@ export default function AnnouncementPostCard({
             src={announcement.imageUrl}
             alt=""
             fill
+            priority={Boolean(featured)}
             sizes={
               featured
                 ? '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw'
                 : '(min-width: 1152px) 360px, (min-width: 768px) 50vw, 100vw'
             }
+            unoptimized={!canOptimizeImage(announcement.imageUrl)}
             className="object-cover"
             onError={() => setImageError(true)}
           />

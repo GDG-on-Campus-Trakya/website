@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ChevronRight, Link2, Share2 } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
+import { canOptimizeImage } from '@/lib/images';
 import {
   formatLocalizedDate,
   getLocalizedField,
@@ -239,6 +240,7 @@ export default function AnnouncementDetailClient({
                 alt={announcementTitle}
                 fill
                 sizes="(min-width: 1024px) 720px, 100vw"
+                unoptimized={!canOptimizeImage(announcement.imageUrl)}
                 className="object-cover"
                 onError={() => setImageError(true)}
                 priority

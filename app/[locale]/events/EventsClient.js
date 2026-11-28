@@ -375,7 +375,7 @@ function EventsPageContent({ initialEvents, serverNow }) {
                       <Poster
                         event={event}
                         name={name(event)}
-                        priority={termIndex === 0 && index < 4}
+                        priority={!nextEntry && termIndex === 0 && index < 2}
                         sizes="(min-width: 1280px) 210px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
                       />
                       <span className="mt-3 block font-outlier text-xs capitalize text-muted-foreground">

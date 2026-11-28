@@ -150,7 +150,13 @@ export default function EventList({
                           aria-label={copy.enlargeLabel(name)}
                           className="group block w-full max-w-[16rem] rounded border border-rule bg-background p-2 transition-colors duration-micro ease-out hover:border-ink sm:max-w-none"
                         >
-                          <img src={qrCode} alt={copy.qrAlt(name)} className="aspect-square w-full" />
+                          <img
+                            src={qrCode}
+                            alt={copy.qrAlt(name)}
+                            width={400}
+                            height={400}
+                            className="aspect-square w-full"
+                          />
                           <span className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted-foreground group-hover:text-ink">
                             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                             {copy.enlarge}
@@ -243,6 +249,8 @@ export default function EventList({
               <img
                 src={enlarged.qrCode}
                 alt={copy.qrAlt(enlarged.name)}
+                width={400}
+                height={400}
                 className="aspect-square w-full rounded border border-rule"
               />
               <Button

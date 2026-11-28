@@ -181,6 +181,8 @@ const UserInfo = ({ user }) => {
           <img
             src={profileData.photoURL || user.photoURL || "/logo.svg"}
             alt=""
+            width={96}
+            height={96}
             className="h-24 w-24 rounded-full bg-paper-2 object-cover"
           />
           <ProfileImageUpload

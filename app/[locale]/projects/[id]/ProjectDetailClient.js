@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useAccount } from "@/app/AuthProvider";
+import { canOptimizeImage } from "@/lib/images";
 import { logger } from "@/utils/logger";
 import { useLocale } from "next-intl";
 import {
@@ -73,7 +75,17 @@ const textLink =
 // A person without a photo gets their initial instead of the club logo.
 function Avatar({ src, name, className }) {
   if (src) {
-    return <img src={src} alt="" loading="lazy" className={`${className} rounded-full object-cover`} />;
+    return (
+      <img
+        src={src}
+        alt=""
+        width={32}
+        height={32}
+        loading="lazy"
+        decoding="async"
+        className={`${className} rounded-full object-cover`}
+      />
+    );
   }
   return (
     <span
@@ -395,10 +407,14 @@ export default function ProjectDetailClient({ initialProject = null }) {
         <div className="min-w-0 space-y-12">
           {project.imageUrl && (
             <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-paper-2">
-              <img
+              <Image
                 src={project.imageUrl}
                 alt={projectTitle}
-                className="absolute inset-0 h-full w-full object-cover"
+                fill
+                priority
+                sizes="(min-width: 1024px) 760px, 100vw"
+                unoptimized={!canOptimizeImage(project.imageUrl)}
+                className="object-cover"
               />
             </div>
           )}

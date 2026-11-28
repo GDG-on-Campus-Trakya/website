@@ -146,7 +146,7 @@ export default function PersonalityTestClient({ initialTests = [] }) {
               <TestCard
                 test={test}
                 index={index}
-                priority={index < 4}
+                priority={index < 2}
                 title={getLocalizedField(test, "title", locale)}
                 description={getLocalizedField(test, "description", locale)}
                 questionsLabel={copy.questionCount(test.questionCount || test.questions?.length || 0)}

@@ -217,7 +217,12 @@ export default function Landing({ data, locale, seo }) {
                 aria-label={copyOfLoop ? undefined : eventName(event, locale)}
                 className="block w-40 rounded md:w-52"
               >
-                <Poster event={event} priority={!copyOfLoop && index < 4} sizes="208px" className="rounded bg-paper-2" />
+                <Poster
+                  event={event}
+                  priority={!copyOfLoop && index < 2}
+                  sizes="(min-width: 768px) 208px, 160px"
+                  className="rounded bg-paper-2"
+                />
               </Link>
             )}
           />

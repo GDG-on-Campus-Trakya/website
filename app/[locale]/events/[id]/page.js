@@ -1,6 +1,7 @@
 /* Hallmark · genre: editorial · macrostructure: poster + ticket (essentials first on phones)
  * design-system: design.md · designed-as-app · pre-emit critique: P4 H5 E4 S5 R5 V4
  */
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowRight, CalendarPlus, Download, MapPin } from "lucide-react";
@@ -17,6 +18,7 @@ import {
   getEventPhotoCount,
   getSponsors,
 } from "@/lib/content-data";
+import { canOptimizeImage } from "@/lib/images";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd, eventJsonLd, plainText } from "@/lib/structured-data";
 import { getEventStart } from "@/utils/eventTime";
@@ -229,12 +231,15 @@ export default async function EventPage({ params }) {
               rel="noopener noreferrer"
               className="block max-w-sm rounded-sm"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={event.imageUrl}
                 alt={name}
+                width={800}
+                height={1120}
+                priority
+                sizes="(min-width: 1024px) 384px, 100vw"
+                unoptimized={!canOptimizeImage(event.imageUrl)}
                 className="h-auto w-full rounded-sm bg-paper-2 ring-1 ring-rule"
-                decoding="async"
               />
             </a>
           </figure>
@@ -367,6 +372,8 @@ export default async function EventPage({ params }) {
                       <img
                         src={sponsor.img_url}
                         alt=""
+                        width={40}
+                        height={40}
                         className="h-10 w-10 object-contain"
                         loading="lazy"
                         decoding="async"

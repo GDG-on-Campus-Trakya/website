@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Eye, Heart, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, PageContainer, PageHeader, Skeleton } from "@/components/ui/page";
+import { canOptimizeImage } from "@/lib/images";
 import { logger } from "@/utils/logger";
 import { formatLocalizedDate, getLocalizedField } from "@/utils/localeUtils";
 import { toDate } from "@/utils/dateHelpers";
@@ -110,7 +112,7 @@ export default function ProjectsClient({ initialProjects = null }) {
         <EmptyState title={copy.emptyTitle} description={copy.emptyDescription} />
       ) : (
         <ul className="border-t border-rule">
-          {projects.map((project) => {
+          {projects.map((project, index) => {
             const projectTitle = getLocalizedField(project, "title", locale);
             const projectDescription = getLocalizedField(
               project,
@@ -131,12 +133,14 @@ export default function ProjectsClient({ initialProjects = null }) {
                 >
                   {project.imageUrl && (
                     <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-2">
-                      <img
+                      <Image
                         src={project.imageUrl}
                         alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover"
+                        fill
+                        priority={index < 2}
+                        sizes="(min-width: 768px) 288px, (min-width: 640px) 224px, 100vw"
+                        unoptimized={!canOptimizeImage(project.imageUrl)}
+                        className="object-cover"
                       />
                     </div>
                   )}
@@ -179,7 +183,10 @@ export default function ProjectsClient({ initialProjects = null }) {
                               <img
                                 src={collab.photoURL}
                                 alt=""
+                                width={24}
+                                height={24}
                                 loading="lazy"
+                                decoding="async"
                                 className="h-5 w-5 shrink-0 rounded-full object-cover"
                               />
                             )}
