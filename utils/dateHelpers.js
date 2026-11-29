@@ -32,7 +32,7 @@ export const toDate = (timestamp) => {
  * @returns {Array} Sorted array
  */
 export const sortByTimestamp = (items, field = 'timestamp', order = 'desc') => {
-  return [...items].sort((a, b) => {
+  return items.toSorted((a, b) => {
     const aTime = toDate(a[field]);
     const bTime = toDate(b[field]);
 

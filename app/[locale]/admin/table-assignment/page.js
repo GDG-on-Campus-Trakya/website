@@ -462,7 +462,11 @@ export default function TableAssignmentPage() {
 
     try {
       const batch = writeBatch(db);
-      const shuffled = [...unassignedParticipants].sort(() => Math.random() - 0.5);
+      const shuffled = [...unassignedParticipants];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
       let assigned = 0;
       let currentTableIndex = 0;
       const assignments = []; // Track assignments for notification
@@ -965,12 +969,12 @@ function TableCard({ table, participants, allParticipants, unassignedParticipant
             )}
           </span>
         </div>
-        <div className="h-2 w-full rounded-sm bg-paper-3">
+        <div className="h-2 w-full overflow-hidden rounded-sm bg-paper-3">
           <div
-            className={`h-2 rounded-sm transition-[width] duration-short ${
+            className={`h-2 w-full origin-left rounded-sm transition-transform duration-short ${
               isMarkedFull ? 'bg-ink-2' : isFullCapacity ? 'bg-error' : fillPercentage > 80 ? 'bg-warning' : 'bg-success'
             }`}
-            style={{ width: `${fillPercentage}%` }}
+            style={{ transform: `scaleX(${Math.min(1, Math.max(0, fillPercentage / 100))})` }}
           />
         </div>
         {searchQuery && participants.length !== totalAssigned && (

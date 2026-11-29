@@ -277,7 +277,7 @@ export default function ProjectDetailClient({ initialProject = null }) {
 
   const projectTitle = getLocalizedField(project, "title", locale);
   const projectDescription = getLocalizedField(project, "description", locale);
-  const sortedComments = [...(project?.comments || [])].sort(
+  const sortedComments = (project?.comments || []).toSorted(
     (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
   );
 

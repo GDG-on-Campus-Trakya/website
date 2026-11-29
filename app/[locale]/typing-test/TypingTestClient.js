@@ -273,6 +273,8 @@ export default function TypingTest() {
       return;
     }
 
+    if (event.isComposing || event.keyCode === 229) return;
+
     if (event.key === "Enter") {
       event.preventDefault();
       let skipTo = input.length;

@@ -304,10 +304,10 @@ export default function FileUploadPage() {
                     <span>{copy.uploading}</span>
                     <span className="font-outlier tabular-nums">{uploadProgress}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-sm bg-paper-3">
+                  <div className="h-2 w-full overflow-hidden rounded-sm bg-paper-3">
                     <div
-                      className="h-2 rounded-sm bg-brand transition-[width] duration-short ease-out"
-                      style={{ width: `${uploadProgress}%` }}
+                      className="h-2 w-full origin-left rounded-sm bg-brand transition-transform duration-short ease-out"
+                      style={{ transform: `scaleX(${Math.min(1, Math.max(0, uploadProgress / 100))})` }}
                     ></div>
                   </div>
                 </div>

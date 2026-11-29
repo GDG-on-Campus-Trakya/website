@@ -358,11 +358,11 @@ export default function PollHostPage() {
                         {currentMatch.votes.item1 + currentMatch.votes.item2} / {connectedPlayerCount}
                       </span>
                     </div>
-                    <div className="h-3 w-full rounded-sm bg-stage-2">
+                    <div className="h-3 w-full overflow-hidden rounded-sm bg-stage-2">
                       <div
-                        className="h-3 rounded-sm bg-brand transition-[width]"
+                        className="h-3 w-full origin-left rounded-sm bg-brand transition-transform"
                         style={{
-                          width: `${((currentMatch.votes.item1 + currentMatch.votes.item2) / Math.max(connectedPlayerCount, 1)) * 100}%`
+                          transform: `scaleX(${Math.min(1, Math.max(0, (currentMatch.votes.item1 + currentMatch.votes.item2) / Math.max(connectedPlayerCount, 1)))})`
                         }}
                       />
                     </div>

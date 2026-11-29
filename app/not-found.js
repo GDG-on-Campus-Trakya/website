@@ -8,7 +8,7 @@ import { defaultLocale } from '@/i18n/locales';
 export default function NotFound() {
   return (
     <DocumentLayout locale={defaultLocale}>
-      <div className="mx-auto flex min-h-screen w-full max-w-page flex-col items-start justify-center px-gutter py-16">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-page flex-col items-start justify-center px-gutter py-16">
         <p className="font-outlier text-sm text-muted-foreground">404</p>
         <h1 className="mt-3 max-w-2xl font-display text-[length:var(--text-display-s)] font-extrabold">
           Sayfa bulunamadı / Page not found

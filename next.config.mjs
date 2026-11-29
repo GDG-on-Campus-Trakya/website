@@ -23,7 +23,7 @@ const nextConfig = {
   
   // Experimental features for better performance
   experimental: {
-    optimizePackageImports: ['lucide-react', 'date-fns'],
+    optimizePackageImports: ['lucide-react'],
     serverMinification: true,
     optimisticClientCache: true, // Reduce edge requests
     scrollRestoration: true,

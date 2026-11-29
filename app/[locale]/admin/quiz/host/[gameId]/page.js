@@ -438,11 +438,11 @@ export default function HostGamePage() {
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-sm bg-stage-2 sm:h-4">
                     <div
-                      className={`h-full transition-[width] duration-1000 ease-linear ${
+                      className={`h-full w-full origin-left transition-transform duration-1000 ease-linear ${
                         timeLeft > 10 ? "bg-success" : timeLeft > 5 ? "bg-warning" : "bg-error"
                       }`}
                       style={{
-                        width: `${(timeLeft / currentQuestion.timeLimit) * 100}%`
+                        transform: `scaleX(${Math.min(1, Math.max(0, currentQuestion.timeLimit > 0 ? timeLeft / currentQuestion.timeLimit : 0))})`
                       }}
                     />
                   </div>

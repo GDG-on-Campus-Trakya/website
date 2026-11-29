@@ -7,6 +7,28 @@ import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
 export const revalidate = 21600;
 
+function serializeForClient(value) {
+  if (value === null || value === undefined || typeof value !== "object") {
+    return value;
+  }
+  if (typeof value.toDate === "function") {
+    return value.toDate().toISOString();
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (Array.isArray(value)) {
+    return value.map(serializeForClient);
+  }
+  const plain = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (entry !== undefined && typeof entry !== "function") {
+      plain[key] = serializeForClient(entry);
+    }
+  }
+  return plain;
+}
+
 export async function generateStaticParams() {
   const tests = await getAllTests();
   return tests.map((test) => ({
@@ -127,7 +149,7 @@ export default async function PersonalityTestPage({ params }) {
       <JsonLd data={jsonLd} />
       <PersonalityTestClient
         slug={slug}
-        initialTestData={test ? JSON.parse(JSON.stringify(test)) : null}
+        initialTestData={test ? serializeForClient(test) : null}
         moreTests={moreTests}
       />
     </>

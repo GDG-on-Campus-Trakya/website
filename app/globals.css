@@ -166,6 +166,7 @@ select {
   to { transform: translateX(-50%); }
 }
 
+.landing-strip { contain: layout paint; }
 .landing-strip-track { animation: landing-strip var(--strip-duration, 90s) linear infinite; }
 .landing-strip-reverse { animation-direction: reverse; }
 .landing-strip:hover .landing-strip-track,

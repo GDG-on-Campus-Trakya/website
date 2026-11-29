@@ -18,21 +18,13 @@ export async function GET(request) {
   }
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-    let upstream;
-    try {
-      upstream = await fetch(rawUrl, {
-        signal: controller.signal,
-        headers: {
-          Accept: 'image/webp,image/jpeg,image/png,image/*;q=0.8',
-        },
-        next: { revalidate: 86400 },
-      });
-    } finally {
-      clearTimeout(timer);
-    }
+    const upstream = await fetch(rawUrl, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      headers: {
+        Accept: 'image/webp,image/jpeg,image/png,image/*;q=0.8',
+      },
+      next: { revalidate: 86400 },
+    });
 
     if (!upstream.ok) {
       return new Response('Upstream image unavailable', { status: 502 });

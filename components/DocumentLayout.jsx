@@ -129,7 +129,7 @@ export default function DocumentLayout({ children, locale }) {
         <JsonLd data={websiteLd} />
       </head>
       <body
-        className="font-sans flex flex-col min-h-screen"
+        className="font-sans flex flex-col min-h-[100dvh]"
       >
         {children}
         <ConditionalAnalytics />
