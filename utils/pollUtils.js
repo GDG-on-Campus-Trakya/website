@@ -1,4 +1,16 @@
-import { ref, set, get, update, remove, onValue, off } from "firebase/database";
+import {
+  ref,
+  set,
+  get,
+  update,
+  remove,
+  onValue,
+  off,
+  runTransaction,
+  query as rtdbQuery,
+  orderByChild,
+  equalTo,
+} from "firebase/database";
 import { collection, addDoc, Timestamp, query, orderBy, limit, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { realtimeDb } from "../lib/firebase/database";
@@ -133,28 +145,21 @@ export const createPoll = async (pollData) => {
  */
 export const findPollByCode = async (pollCode) => {
   try {
-    const pollsRef = ref(realtimeDb, 'polls');
-    const snapshot = await get(pollsRef);
+    const q = rtdbQuery(
+      ref(realtimeDb, 'polls'),
+      orderByChild('pollCode'),
+      equalTo(pollCode)
+    );
+    const snapshot = await get(q);
 
     if (!snapshot.exists()) return null;
 
     const polls = snapshot.val();
-
-    // Optimize: Early return if no polls
     if (!polls || typeof polls !== 'object') return null;
 
-    // Optimize: Use for...of instead of find for better performance
-    const entries = Object.entries(polls);
-    for (const [id, poll] of entries) {
-      if (poll && poll.pollCode === pollCode) {
-        return {
-          id,
-          ...poll
-        };
-      }
-    }
-
-    return null;
+    const [id, poll] = Object.entries(polls)[0] || [];
+    if (!id || !poll) return null;
+    return { id, ...poll };
   } catch (error) {
     logger.error('Error finding poll by code:', error);
     return null;
@@ -215,11 +220,9 @@ export const submitVote = async (pollId, playerId, matchIndex, choice) => {
   const voteRef = ref(realtimeDb, `polls/${pollId}/allMatchups/${matchIndex}/voters/${playerId}`);
   await set(voteRef, choice);
 
-  // Increment vote count
+  // Atomically increment vote count (avoids race conditions & matches RTDB +1 validate rule)
   const voteCountRef = ref(realtimeDb, `polls/${pollId}/allMatchups/${matchIndex}/votes/${choice}`);
-  const snapshot = await get(voteCountRef);
-  const currentVotes = snapshot.val() || 0;
-  await set(voteCountRef, currentVotes + 1);
+  await runTransaction(voteCountRef, (current) => (current || 0) + 1);
 
   // Update player's voted matches
   const playerVotedRef = ref(realtimeDb, `polls/${pollId}/players/${playerId}/votedMatches/${matchIndex}`);

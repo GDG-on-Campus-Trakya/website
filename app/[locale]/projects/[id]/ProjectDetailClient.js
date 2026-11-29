@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -106,13 +106,11 @@ export default function ProjectDetailClient({ initialProject = null }) {
   // Server-rendered copy first; only fall back to Firestore when the server did not provide one.
   const [project, setProject] = useState(initialProject);
   const [loading, setLoading] = useState(!initialProject);
-  const viewCounted = useRef(false);
   const [notFound, setNotFound] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [sending, setSending] = useState(false);
   const [commentError, setCommentError] = useState(null);
   const [actionStatus, setActionStatus] = useState(null);
-  const hasProject = Boolean(project);
 
   useEffect(() => {
     if (initialProject || !params.id) return undefined;
@@ -145,57 +143,6 @@ export default function ProjectDetailClient({ initialProject = null }) {
       active = false;
     };
   }, [initialProject, params.id]);
-
-  useEffect(() => {
-    if (!hasProject || !params.id || viewCounted.current) return undefined;
-
-    let cancelled = false;
-    // One view per project per browser session, so reloading does not inflate the count.
-    // Deferred past hydration/LCP so Firestore does not compete with initial paint.
-    const incrementViews = async () => {
-      if (cancelled || viewCounted.current) return;
-      viewCounted.current = true;
-
-      const key = `project-viewed:${params.id}`;
-      try {
-        if (sessionStorage.getItem(key)) return;
-        sessionStorage.setItem(key, "1");
-      } catch {
-        // Storage can be unavailable (private mode); count the view anyway.
-      }
-
-      try {
-        const [{ db }, { doc, updateDoc, increment }] = await Promise.all([
-          import("@/firebase"),
-          import("firebase/firestore"),
-        ]);
-        await updateDoc(doc(db, "projects", params.id), {
-          views: increment(1),
-        });
-      } catch (error) {
-        logger.error("Error incrementing views:", error);
-      }
-    };
-
-    let idleId;
-    const timeoutId = setTimeout(() => {
-      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(() => {
-          incrementViews();
-        });
-      } else {
-        incrementViews();
-      }
-    }, 1500);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timeoutId);
-      if (idleId !== undefined && typeof window !== "undefined" && "cancelIdleCallback" in window) {
-        window.cancelIdleCallback(idleId);
-      }
-    };
-  }, [hasProject, params.id]);
 
   const showStatus = (status) => {
     setActionStatus(status);

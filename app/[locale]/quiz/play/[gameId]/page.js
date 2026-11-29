@@ -115,9 +115,9 @@ export default function PlayGamePage() {
   const playerId = user ? `player_${user.uid}` : null;
   const lastQuestionIdRef = useRef(null);
 
-  // Subscribe to game updates
+  // Subscribe to game updates once authenticated (RTDB rules require auth != null)
   useEffect(() => {
-    if (!gameId) return;
+    if (!gameId || !user) return;
 
     const unsubscribeGame = subscribeToGame(gameId, (gameData) => {
       if (!gameData) {

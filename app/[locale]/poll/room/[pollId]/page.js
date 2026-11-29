@@ -71,9 +71,9 @@ export default function PollRoomPage() {
 
   const playerId = user ? `player_${user.uid}` : null;
 
-  // Subscribe to poll updates
+  // Subscribe to poll updates once authenticated (RTDB rules require auth != null)
   useEffect(() => {
-    if (!pollId) return;
+    if (!pollId || !user) return;
 
     const unsubscribePoll = subscribeToPoll(pollId, (pollData) => {
       if (!pollData) {
@@ -107,7 +107,7 @@ export default function PollRoomPage() {
       unsubscribePoll();
       unsubscribePlayers();
     };
-  }, [pollId, router, playerId]);
+  }, [pollId, router, user, playerId]);
 
   // Update player connection status
   useEffect(() => {

@@ -1,4 +1,15 @@
-import { ref, set, get, update, remove, onValue, off } from "firebase/database";
+import {
+  ref,
+  set,
+  get,
+  update,
+  remove,
+  onValue,
+  off,
+  query as rtdbQuery,
+  orderByChild,
+  equalTo,
+} from "firebase/database";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { realtimeDb } from "../lib/firebase/database";
@@ -70,28 +81,21 @@ export const createGame = async (gameData) => {
  */
 export const findGameByCode = async (gameCode) => {
   try {
-    const gamesRef = ref(realtimeDb, 'games');
-    const snapshot = await get(gamesRef);
+    const q = rtdbQuery(
+      ref(realtimeDb, 'games'),
+      orderByChild('gameCode'),
+      equalTo(gameCode)
+    );
+    const snapshot = await get(q);
 
     if (!snapshot.exists()) return null;
 
     const games = snapshot.val();
-
-    // Optimize: Early return if no games
     if (!games || typeof games !== 'object') return null;
 
-    // Optimize: Use for...of instead of find for better performance
-    const entries = Object.entries(games);
-    for (const [id, game] of entries) {
-      if (game && game.gameCode === gameCode) {
-        return {
-          id,
-          ...game
-        };
-      }
-    }
-
-    return null;
+    const [id, game] = Object.entries(games)[0] || [];
+    if (!id || !game) return null;
+    return { id, ...game };
   } catch (error) {
     logger.error('Error finding game by code:', error);
     return null;
