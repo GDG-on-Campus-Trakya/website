@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import { useLocale } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Instagram, MessageSquare, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageContainer, PageHeader } from "@/components/ui/page";
@@ -47,18 +43,9 @@ const COPY = {
   },
 };
 
-export default function FAQ() {
-  const locale = useLocale() === "en" ? "en" : "tr";
+export default function FAQ({ locale: rawLocale }) {
+  const locale = rawLocale === "en" ? "en" : "tr";
   const copy = COPY[locale];
-  const router = useRouter();
-  const [openItems, setOpenItems] = useState({});
-
-  const toggleItem = (index) => {
-    setOpenItems((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
-  };
 
   const quickLinks = [
     { href: "/about", label: copy.quickLinks.about },
@@ -76,7 +63,7 @@ export default function FAQ() {
       </PageHeader>
 
       <div>
-        {copy.faqData.map((category, categoryIndex) => (
+        {copy.faqData.map((category) => (
           <section
             key={category.category}
             className="grid gap-x-8 gap-y-2 border-t-2 border-ink pt-3 md:grid-cols-12 [&:not(:first-child)]:mt-12"
@@ -84,42 +71,29 @@ export default function FAQ() {
             <h2 className="font-display text-xl font-bold md:col-span-4">{category.category}</h2>
 
             <div className="min-w-0 divide-y divide-rule border-b border-rule md:col-span-8">
-              {category.questions.map((item, questionIndex) => {
-                const itemKey = `${categoryIndex}-${questionIndex}`;
-                const isOpen = Boolean(openItems[itemKey]);
-                const panelId = `faq-panel-${itemKey}`;
-
-                return (
-                  <div key={item.question}>
-                    <h3>
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemKey)}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        className="flex min-h-11 w-full items-start justify-between gap-4 rounded-sm py-4 text-left transition-colors duration-micro ease-out hover:bg-paper-2"
-                      >
-                        <span className="min-w-0 font-display text-base font-bold leading-snug text-ink">
-                          {item.question}
-                        </span>
-                        {isOpen ? (
-                          <Minus className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                        ) : (
-                          <Plus className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                        )}
-                      </button>
+              {category.questions.map((item) => (
+                <details key={item.question} className="group">
+                  <summary className="flex min-h-11 w-full cursor-pointer list-none items-start justify-between gap-4 rounded-sm py-4 text-left transition-colors duration-micro ease-out hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
+                    <h3 className="min-w-0 font-display text-base font-bold leading-snug text-ink">
+                      {item.question}
                     </h3>
+                    <Plus
+                      className="mt-0.5 h-5 w-5 shrink-0 text-brand group-open:hidden"
+                      aria-hidden="true"
+                    />
+                    <Minus
+                      className="mt-0.5 hidden h-5 w-5 shrink-0 text-brand group-open:block"
+                      aria-hidden="true"
+                    />
+                  </summary>
 
-                    {isOpen && (
-                      <div id={panelId} className="pb-5 pr-9">
-                        <p className="max-w-measure whitespace-pre-line text-ink-2">
-                          {item.answer}
-                        </p>
-                      </div>
-                    )}
+                  <div className="pb-5 pr-9">
+                    <p className="max-w-measure whitespace-pre-line text-ink-2">
+                      {item.answer}
+                    </p>
                   </div>
-                );
-              })}
+                </details>
+              ))}
             </div>
           </section>
         ))}
@@ -130,29 +104,33 @@ export default function FAQ() {
         <div className="md:col-span-8">
           <p className="max-w-measure text-ink-2">{copy.contactBody}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Button onClick={() => router.push("/tickets")}>
-              <MessageSquare aria-hidden="true" />
-              {copy.ticketCta}
+            <Button asChild>
+              <Link href="/tickets">
+                <MessageSquare aria-hidden="true" />
+                {copy.ticketCta}
+              </Link>
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => window.open("https://www.instagram.com/gdgoncampustu/", "_blank")}
-            >
-              <Instagram aria-hidden="true" />
-              {copy.instagramCta}
+            <Button variant="outline" asChild>
+              <a
+                href="https://www.instagram.com/gdgoncampustu/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Instagram aria-hidden="true" />
+                {copy.instagramCta}
+              </a>
             </Button>
           </div>
 
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t border-rule pt-3">
             {quickLinks.map((link) => (
               <li key={link.href}>
-                <button
-                  type="button"
-                  onClick={() => router.push(link.href)}
+                <Link
+                  href={link.href}
                   className="inline-flex min-h-11 items-center whitespace-nowrap rounded-sm text-sm font-medium text-brand underline underline-offset-4 decoration-1 transition-colors duration-micro ease-out hover:decoration-2"
                 >
                   {link.label}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>

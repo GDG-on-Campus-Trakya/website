@@ -20,7 +20,6 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { useRouter } from "@/i18n/navigation";
-import QRCode from "qrcode";
 import { v4 as uuidv4 } from "uuid";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -577,6 +576,7 @@ export default function AdminEventsPage() {
         // QR code exists, display it
         const existingQRCodeData = qrCodeSnapshot.docs[0].data();
         const qrCodeId = qrCodeSnapshot.docs[0].id;
+        const QRCode = (await import("qrcode")).default;
         const qrCodeDataURL = await QRCode.toDataURL(existingQRCodeData.code);
 
         setCurrentQRCodeDataURL(qrCodeDataURL);

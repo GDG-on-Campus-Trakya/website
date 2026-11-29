@@ -11,5 +11,5 @@ export default async function CookiePolicyPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <CookiePolicyClient />;
+  return <CookiePolicyClient locale={locale} />;
 }

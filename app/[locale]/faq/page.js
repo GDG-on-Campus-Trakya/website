@@ -40,7 +40,7 @@ export default async function FaqPage({ params }) {
           },
         ])}
       />
-      <FaqClient />
+      <FaqClient locale={locale} />
     </>
   );
 }

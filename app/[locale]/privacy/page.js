@@ -11,5 +11,5 @@ export default async function PrivacyPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <PrivacyClient />;
+  return <PrivacyClient locale={locale} />;
 }

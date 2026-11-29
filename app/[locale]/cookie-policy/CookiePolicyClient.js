@@ -1,6 +1,3 @@
-"use client";
-
-import { useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PageContainer } from "@/components/ui/page";
@@ -216,8 +213,8 @@ const listClass = "mt-3 list-disc space-y-1.5 pl-5 text-ink-2";
 const linkClass =
   "font-medium text-brand underline underline-offset-4 decoration-1 hover:decoration-2";
 
-export default function CookiePolicyPage() {
-  const locale = useLocale() === "en" ? "en" : "tr";
+export default function CookiePolicyPage({ locale: rawLocale }) {
+  const locale = rawLocale === "en" ? "en" : "tr";
   const copy = COPY[locale];
 
   return (

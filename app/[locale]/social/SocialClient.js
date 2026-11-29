@@ -4,12 +4,11 @@
 // design-system: design.md · designed-as-app
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useLocale } from "next-intl";
 import { useAccount } from "@/app/AuthProvider";
-import PostModal from "@/components/PostModal";
-import PostUpload from "@/components/PostUpload";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +20,9 @@ import { useRouter } from "@/i18n/navigation";
 import { loginHref } from "@/utils/redirect";
 import { socialUtils } from "@/utils/socialUtils";
 import SocialBoard, { BOARD_COPY, groupPostsByEvent } from "./SocialBoard";
+
+const PostModal = dynamic(() => import("@/components/PostModal"), { ssr: false });
+const PostUpload = dynamic(() => import("@/components/PostUpload"), { ssr: false });
 
 const PAGE_SIZE = 24;
 
@@ -164,33 +166,37 @@ export default function SocialClient({ events = [] }) {
         onShare={() => setUploadOpen(true)}
       />
 
-      <PostModal
-        post={selectedPost}
-        isOpen={!!selectedPost}
-        onClose={() => setSelectedId(null)}
-        onDelete={handleDelete}
-        onChange={handlePostChange}
-        onPrev={selectedIndex > 0 ? () => setSelectedId(ordered[selectedIndex - 1].id) : undefined}
-        onNext={
-          selectedIndex >= 0 && selectedIndex < ordered.length - 1
-            ? () => setSelectedId(ordered[selectedIndex + 1].id)
-            : undefined
-        }
-      />
+      {selectedPost && (
+        <PostModal
+          post={selectedPost}
+          isOpen={!!selectedPost}
+          onClose={() => setSelectedId(null)}
+          onDelete={handleDelete}
+          onChange={handlePostChange}
+          onPrev={selectedIndex > 0 ? () => setSelectedId(ordered[selectedIndex - 1].id) : undefined}
+          onNext={
+            selectedIndex >= 0 && selectedIndex < ordered.length - 1
+              ? () => setSelectedId(ordered[selectedIndex + 1].id)
+              : undefined
+          }
+        />
+      )}
 
-      <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader className="text-left sm:text-left">
-            <DialogTitle className="text-xl">{copy.shareTitle}</DialogTitle>
-            <DialogDescription>{copy.shareDescription}</DialogDescription>
-          </DialogHeader>
-          <PostUpload
-            activeEvents={activeEvents ?? undefined}
-            onUploadComplete={handleUploadComplete}
-            onCancel={() => setUploadOpen(false)}
-          />
-        </DialogContent>
-      </Dialog>
+      {uploadOpen && (
+        <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader className="text-left sm:text-left">
+              <DialogTitle className="text-xl">{copy.shareTitle}</DialogTitle>
+              <DialogDescription>{copy.shareDescription}</DialogDescription>
+            </DialogHeader>
+            <PostUpload
+              activeEvents={activeEvents ?? undefined}
+              onUploadComplete={handleUploadComplete}
+              onCancel={() => setUploadOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
 
       <ToastContainer position="top-right" autoClose={4000} newestOnTop closeOnClick pauseOnHover theme="light" />
     </>

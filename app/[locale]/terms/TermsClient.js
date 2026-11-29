@@ -1,6 +1,3 @@
-"use client";
-
-import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { PageContainer } from "@/components/ui/page";
 
@@ -438,8 +435,8 @@ function Groups({ groups }) {
   ));
 }
 
-export default function TermsOfService() {
-  const locale = useLocale() === "en" ? "en" : "tr";
+export default function TermsOfService({ locale: rawLocale }) {
+  const locale = rawLocale === "en" ? "en" : "tr";
   const copy = COPY[locale];
   const { sections } = copy;
 

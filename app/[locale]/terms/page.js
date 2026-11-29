@@ -11,5 +11,5 @@ export default async function TermsPage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <TermsClient />;
+  return <TermsClient locale={locale} />;
 }

@@ -1,6 +1,3 @@
-"use client";
-
-import { useLocale } from "next-intl";
 import { PageContainer } from "@/components/ui/page";
 
 const COPY = {
@@ -242,8 +239,8 @@ const h3Class = "mt-6 font-display text-lg font-semibold";
 const pClass = "mt-3 text-ink-2";
 const listClass = "mt-3 list-disc space-y-1.5 pl-5 text-ink-2";
 
-export default function PrivacyPolicy() {
-  const locale = useLocale() === "en" ? "en" : "tr";
+export default function PrivacyPolicy({ locale: rawLocale }) {
+  const locale = rawLocale === "en" ? "en" : "tr";
   const copy = COPY[locale];
   const { sections } = copy;
 

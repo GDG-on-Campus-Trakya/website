@@ -1,6 +1,4 @@
-"use client";
-
-import { useLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
 import { Instagram, Linkedin, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
@@ -38,8 +36,10 @@ const COPY = {
   },
 };
 
-export default function WelcomePage() {
-  const locale = useLocale() === "en" ? "en" : "tr";
+export default async function WelcomePage({ params }) {
+  const { locale: rawLocale } = await params;
+  setRequestLocale(rawLocale);
+  const locale = rawLocale === "en" ? "en" : "tr";
   const copy = COPY[locale];
 
   const socialLinks = [

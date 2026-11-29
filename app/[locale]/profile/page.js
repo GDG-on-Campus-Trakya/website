@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth, db } from "@/firebase";
@@ -22,7 +23,6 @@ import EventList from "@/components/EventList";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import QRCode from "qrcode";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -37,10 +37,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import DeleteAccountModal from "@/components/DeleteAccountModal";
-import TermsConsentModal from "@/components/TermsConsentModal";
 import { Trash2 } from "lucide-react";
 import { signOut } from "firebase/auth";
+
+const DeleteAccountModal = dynamic(() => import("@/components/DeleteAccountModal"), {
+  ssr: false,
+});
+const TermsConsentModal = dynamic(() => import("@/components/TermsConsentModal"), {
+  ssr: false,
+});
 
 const COPY = {
   tr: {
@@ -187,32 +192,32 @@ const Profile = () => {
 
   useEffect(() => {
     const fetchQRCodes = async () => {
-      if (registrations.length > 0 && user) {
+      const registrationsWithQr = registrations.filter((registration) => registration.qrCodeId);
+      if (registrationsWithQr.length > 0 && user) {
+        const QRCode = (await import("qrcode")).default;
         const qrCodesData = {};
         await Promise.all(
-          registrations
-            .filter((registration) => registration.qrCodeId)
-            .map(async (registration) => {
-              try {
-                const qrCodeSnap = await getDoc(doc(db, "qrCodes", registration.qrCodeId));
+          registrationsWithQr.map(async (registration) => {
+            try {
+              const qrCodeSnap = await getDoc(doc(db, "qrCodes", registration.qrCodeId));
 
-                if (qrCodeSnap.exists()) {
-                  const qrCodeDataURL = await QRCode.toDataURL(qrCodeSnap.data().code, {
-                    errorCorrectionLevel: "H",
-                    margin: 2,
-                    width: 400,
-                    color: {
-                      dark: "#000000",
-                      light: "#ffffff",
-                    },
-                  });
+              if (qrCodeSnap.exists()) {
+                const qrCodeDataURL = await QRCode.toDataURL(qrCodeSnap.data().code, {
+                  errorCorrectionLevel: "H",
+                  margin: 2,
+                  width: 400,
+                  color: {
+                    dark: "#000000",
+                    light: "#ffffff",
+                  },
+                });
 
-                  qrCodesData[registration.qrCodeId] = qrCodeDataURL;
-                }
-              } catch (qrError) {
-                logger.error("Error fetching QR code:", qrError);
+                qrCodesData[registration.qrCodeId] = qrCodeDataURL;
               }
-            })
+            } catch (qrError) {
+              logger.error("Error fetching QR code:", qrError);
+            }
+          })
         );
         setQRCodes(qrCodesData);
       }
@@ -500,16 +505,20 @@ const Profile = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      <DeleteAccountModal
-        isOpen={isDeleteAccountModalOpen}
-        onClose={() => setIsDeleteAccountModalOpen(false)}
-      />
+      {isDeleteAccountModalOpen && (
+        <DeleteAccountModal
+          isOpen={isDeleteAccountModalOpen}
+          onClose={() => setIsDeleteAccountModalOpen(false)}
+        />
+      )}
 
-      <TermsConsentModal
-        isOpen={showConsentModal}
-        onAccept={handleAcceptTerms}
-        onDecline={handleDeclineTerms}
-      />
+      {showConsentModal && (
+        <TermsConsentModal
+          isOpen={showConsentModal}
+          onAccept={handleAcceptTerms}
+          onDecline={handleDeclineTerms}
+        />
+      )}
 
       <ToastContainer
         position="top-right"

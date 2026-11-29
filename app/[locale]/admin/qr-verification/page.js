@@ -14,7 +14,6 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { useRouter } from "@/i18n/navigation";
-import { Html5Qrcode, Html5QrcodeScannerState } from "html5-qrcode";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useLocale } from "next-intl";
@@ -110,10 +109,12 @@ export default function AdminQRVerificationPage() {
     setError(null);
 
     try {
+      const { Html5Qrcode, Html5QrcodeScannerState } = await import("html5-qrcode");
+
       if (scanner) {
         try {
           const state = scanner.getState();
-          if (state !== Html5Qrcode.state.NOT_STARTED) {
+          if (state !== Html5QrcodeScannerState.NOT_STARTED) {
             await scanner.stop();
           }
         } catch (stopError) {
@@ -157,8 +158,15 @@ export default function AdminQRVerificationPage() {
   };
 
   const stopScanning = async () => {
-    if (scanner && scanner.getState() !== Html5QrcodeScannerState.NOT_STARTED) {
-      await scanner.stop();
+    if (scanner) {
+      try {
+        const { Html5QrcodeScannerState } = await import("html5-qrcode");
+        if (scanner.getState() !== Html5QrcodeScannerState.NOT_STARTED) {
+          await scanner.stop();
+        }
+      } catch (stopError) {
+        logger.log("Scanner was already stopped");
+      }
       setScanner(null);
     }
     setScanning(false);
