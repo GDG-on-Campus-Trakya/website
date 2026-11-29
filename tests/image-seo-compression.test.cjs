@@ -35,6 +35,7 @@ function loadModule(relPath, mocks = {}) {
     Number,
     Boolean,
     encodeURIComponent,
+    decodeURIComponent,
     __require: (spec) => {
       if (mocks[spec]) return mocks[spec];
       throw new Error(`Unexpected import ${spec}`);
@@ -44,18 +45,37 @@ function loadModule(relPath, mocks = {}) {
   return exportsObj;
 }
 
-test('lib/images SSRF allowlist only accepts HTTPS URLs on known hosts', () => {
-  const images = loadModule('lib/images.js');
-  assert.equal(
-    images.isAllowlistedRemoteImage('https://firebasestorage.googleapis.com/v0/b/test/o/a.webp'),
-    true
-  );
-  assert.equal(images.isAllowlistedRemoteImage('https://i.ibb.co/abc/poster.png'), true);
-  assert.equal(images.isAllowlistedRemoteImage('http://i.ibb.co/abc/poster.png'), false);
-  assert.equal(images.isAllowlistedRemoteImage('https://evil.example.com/a.jpg'), false);
-  assert.equal(images.isAllowlistedRemoteImage('http://127.0.0.1:8080/secret'), false);
-  assert.equal(images.canOptimizeImage('/organizer.webp'), true);
-  assert.equal(images.canOptimizeImage('//evil.example.com/x.png'), false);
+test('lib/images SSRF allowlist only accepts HTTPS URLs on known hosts and own Firebase bucket', () => {
+  const prevBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  const prevProject = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = 'gdg-backend.firebasestorage.app';
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'gdg-backend';
+  try {
+    const images = loadModule('lib/images.js');
+    assert.equal(
+      images.isAllowlistedRemoteImage('https://firebasestorage.googleapis.com/v0/b/gdg-backend.firebasestorage.app/o/a.webp'),
+      true
+    );
+    assert.equal(
+      images.isAllowlistedRemoteImage('https://firebasestorage.googleapis.com/v0/b/other-project.appspot.com/o/a.webp'),
+      false
+    );
+    assert.equal(
+      images.isAllowlistedRemoteImage('https://storage.googleapis.com/other-bucket/x.png'),
+      false
+    );
+    assert.equal(images.isAllowlistedRemoteImage('https://i.ibb.co/abc/poster.png'), true);
+    assert.equal(images.isAllowlistedRemoteImage('http://i.ibb.co/abc/poster.png'), false);
+    assert.equal(images.isAllowlistedRemoteImage('https://evil.example.com/a.jpg'), false);
+    assert.equal(images.isAllowlistedRemoteImage('http://127.0.0.1:8080/secret'), false);
+    assert.equal(images.canOptimizeImage('/organizer.webp'), true);
+    assert.equal(images.canOptimizeImage('//evil.example.com/x.png'), false);
+  } finally {
+    if (prevBucket === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+    else process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = prevBucket;
+    if (prevProject === undefined) delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    else process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = prevProject;
+  }
 });
 
 test('lib/seo wraps allowlisted external images through /og/image compressed JPEG endpoint', () => {
