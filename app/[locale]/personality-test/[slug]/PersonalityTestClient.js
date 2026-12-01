@@ -5,7 +5,6 @@
  * with a story image and a result link to share
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-import { generateSlug } from "@/lib/slug";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { useLocale } from "next-intl";
@@ -150,12 +149,14 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
       try {
         // Only without server data, so Firestore is not part of the page's bundle. Destructure
         // each import directly: webpack can then drop the Firestore exports nobody uses.
+        // The server already tried both the slug field and the title, so one indexed query is
+        // enough here; reading the whole collection cost every visitor of a bad URL ~35 reads.
         const { db } = await import("@/firebase");
-        const { collection, getDocs } = await import("firebase/firestore");
-        const snapshot = await getDocs(collection(db, "personality_tests"));
-        const matchingDoc = snapshot.docs.find(
-          (doc) => (doc.data().slug || generateSlug(doc.data().title || "")) === slug
+        const { collection, getDocs, limit, query, where } = await import("firebase/firestore");
+        const snapshot = await getDocs(
+          query(collection(db, "personality_tests"), where("slug", "==", slug), limit(1))
         );
+        const matchingDoc = snapshot.docs[0];
         if (matchingDoc) setTestData({ id: matchingDoc.id, ...matchingDoc.data() });
       } catch (error) {
         console.error("Error fetching test:", error);
