@@ -144,6 +144,20 @@ test('personality-seo clusters related tests by topic before falling back to nei
   assert.equal(related.length, 3);
   assert.equal(related[0].slug, 'hangi-valorant-controller-karakterisin');
   assert.equal(related[1].slug, 'hangi-clash-royale-kartisin');
+
+  for (const seriesTest of [
+    { slug: 'hangi-hogwarts-binasina-aitsin', title: 'Hangi Hogwarts Binasına Aitsin?' },
+    { slug: 'hangi-leyla-ile-mecnun-karakterisin', title: 'Hangi Leyla ile Mecnun Karakterisin?' },
+    { slug: 'hangi-avrupa-yakasi-karakterisin', title: 'Hangi Avrupa Yakası Karakterisin?' },
+    { slug: 'hangi-attack-on-titan-karakterisin', title: 'Hangi Attack on Titan Karakterisin?' },
+    { slug: 'hangi-stranger-things-karakterisin', title: 'Hangi Stranger Things Karakterisin?' },
+  ]) {
+    assert.equal(
+      seo.classifyTestCategory(seriesTest),
+      'series',
+      `Expected series category for ${seriesTest.slug}`
+    );
+  }
 });
 
 test('middleware allows major AI search crawlers while keeping SEO scrapers and attack scanners blocked', () => {
