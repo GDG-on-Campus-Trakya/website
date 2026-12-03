@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getAllTests, getTestBySlug } from "@/lib/personality-test";
 import { findResult } from "@/lib/personality-result";
+import { pickRelatedTests } from "@/lib/personality-seo";
 import { baseUrl, buildMetadata } from "@/lib/seo";
 import { getLocalizedField } from "@/utils/localeUtils";
 import { ResultCard, TestCard } from "@/components/personality/cards";
@@ -73,10 +74,7 @@ export default async function SharedResultPage({ params }) {
 
   const testTitle = getLocalizedField(test, "title", locale);
   const questionCount = test.questions?.length || 0;
-  const position = allTests.findIndex((entry) => entry.slug === slug);
-  const moreTests = [1, 2, 3]
-    .map((step) => allTests[(position + step + allTests.length) % allTests.length])
-    .filter((entry, index, list) => entry && entry.slug !== slug && list.indexOf(entry) === index);
+  const moreTests = pickRelatedTests(test, allTests, 6);
 
   return (
     <div className="mx-auto w-full max-w-page px-gutter pb-16 pt-6 md:pt-8">

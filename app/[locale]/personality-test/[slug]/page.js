@@ -4,6 +4,17 @@ import PersonalityTestClient from "./PersonalityTestClient";
 import { getLocalizedField } from "@/utils/localeUtils";
 import JsonLd from "@/components/JsonLd";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import {
+  buildTestFaq,
+  buildTestSeoDescription,
+  buildTestSeoTitle,
+  classifyTestCategory,
+  cleanTitle,
+  extractResultSummaries,
+  getCategoryLabel,
+  hasEnglishTranslation,
+  pickRelatedTests,
+} from "@/lib/personality-seo";
 
 export const revalidate = 21600;
 
@@ -54,19 +65,23 @@ export async function generateMetadata({ params }) {
     });
   }
 
-  const title = getLocalizedField(test, "title", locale);
-  const description =
-    getLocalizedField(test, "description", locale) ||
-    (isEnglish
-      ? `${title} - A fun personality test. Take it now and share your result with your friends!`
-      : `${title} - Eğlenceli kişilik testi. Hemen çöz ve sonucunu arkadaşlarınla paylaş!`);
+  const hasEn = hasEnglishTranslation(test);
+  const path = `/personality-test/${slug}`;
+  const canonical = hasEn ? absoluteUrl(locale, path) : absoluteUrl("tr", path);
+  const seoTitle = buildTestSeoTitle(test, locale);
+  const seoDescription = buildTestSeoDescription(test, locale);
 
   return buildMetadata({
     locale,
-    path: `/personality-test/${slug}`,
-    title,
-    description,
+    path,
+    title: seoTitle,
+    description: seoDescription,
     image: test.imageUrl || undefined,
+    absoluteTitle: true,
+    canonical,
+    languages: hasEn ? undefined : false,
+    // Keep Turkish-only tests out of /en/ search results so search and AI consolidate on one URL.
+    noindex: isEnglish && !hasEn,
   });
 }
 
@@ -75,23 +90,20 @@ export default async function PersonalityTestPage({ params }) {
   setRequestLocale(locale);
   const isEnglish = locale === "en";
   const [test, allTests] = await Promise.all([getTestBySlug(slug), getAllTests()]);
-  const pageUrl = absoluteUrl(locale, `/personality-test/${slug}`);
-  // The next three tests in the list's order, wrapping round, for "try another test"
-  const position = allTests.findIndex((entry) => entry.slug === slug);
-  const moreTests = allTests.length > 1
-    ? [1, 2, 3]
-        .map((step) => allTests[(position + step + allTests.length) % allTests.length])
-        .filter((entry, index, list) => entry.slug !== slug && list.indexOf(entry) === index)
-    : [];
+
+  const hasEn = test ? hasEnglishTranslation(test) : false;
+  const canonicalLocale = hasEn ? locale : "tr";
+  const pageUrl = absoluteUrl(canonicalLocale, `/personality-test/${slug}`);
   const listUrl = absoluteUrl(locale, "/personality-test");
 
-  const title = test ? getLocalizedField(test, "title", locale) : null;
-  const description = test
-    ? getLocalizedField(test, "description", locale) ||
-      (isEnglish
-        ? `${title} - A fun personality test`
-        : `${title} - Eğlenceli kişilik testi`)
-    : null;
+  const moreTests = test ? pickRelatedTests(test, allTests, 6) : [];
+  const resultSummaries = test ? extractResultSummaries(test) : [];
+  const faqItems = test ? buildTestFaq(test, locale) : [];
+  const categoryKey = test ? classifyTestCategory(test) : null;
+  const categoryLabel = categoryKey ? getCategoryLabel(categoryKey, locale) : null;
+
+  const title = test ? cleanTitle(getLocalizedField(test, "title", locale)) : null;
+  const description = test ? buildTestSeoDescription(test, locale) : null;
 
   const jsonLd = test
     ? [
@@ -101,11 +113,22 @@ export default async function PersonalityTestPage({ params }) {
           name: title,
           description,
           url: pageUrl,
+          inLanguage: canonicalLocale,
+          isAccessibleForFree: true,
           numberOfQuestions: test.questions?.length || 0,
-          about: {
-            "@type": "Thing",
-            name: isEnglish ? "Personality Test" : "Kişilik Testi",
-          },
+          about: [
+            {
+              "@type": "Thing",
+              name: isEnglish ? "Personality Test" : "Kişilik Testi",
+            },
+            ...(categoryLabel ? [{ "@type": "Thing", name: categoryLabel }] : []),
+          ],
+          ...(resultSummaries.length > 0 && {
+            mentions: resultSummaries.map((entry) => ({
+              "@type": "Thing",
+              name: entry.title,
+            })),
+          }),
           provider: {
             "@type": "Organization",
             name: isEnglish
@@ -117,6 +140,23 @@ export default async function PersonalityTestPage({ params }) {
             image: test.imageUrl,
           }),
         },
+        ...(faqItems.length > 0
+          ? [
+              {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                inLanguage: locale,
+                mainEntity: faqItems.map((item) => ({
+                  "@type": "Question",
+                  name: item.question,
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: item.answer,
+                  },
+                })),
+              },
+            ]
+          : []),
         {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
@@ -151,6 +191,9 @@ export default async function PersonalityTestPage({ params }) {
         slug={slug}
         initialTestData={test ? serializeForClient(test) : null}
         moreTests={moreTests}
+        resultSummaries={resultSummaries}
+        faqItems={faqItems}
+        categoryLabel={categoryLabel}
       />
     </>
   );

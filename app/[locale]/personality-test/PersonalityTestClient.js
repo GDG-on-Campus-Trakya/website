@@ -1,10 +1,11 @@
 "use client";
 
 /* Hallmark · genre: playful-editorial · personality tests share the home page exception (design.md)
- * macrostructure: big title + search, then a grid of cover cards
+ * macrostructure: big title + search, category filter strip, grid of cover cards, concise FAQ
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { generateSlug } from "@/lib/slug";
+import { classifyTestCategory, TEST_CATEGORIES } from "@/lib/personality-seo";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/utils/localeUtils";
 import { Search, X } from "lucide-react";
@@ -16,40 +17,47 @@ const COPY = {
   tr: {
     loading: "Testler yükleniyor…",
     title: "Kişilik testleri",
-    subtitle: "Birkaç dakikalık testler. Soruları cevapla, sonucunu hikâyende ya da arkadaşlarınla paylaş.",
+    subtitle: "Ücretsiz ve kayıt gerektirmeyen kısa testler. Soruları cevapla, sonucunu hikâyende ya da arkadaşlarınla paylaş.",
     count: (n) => `${n} test`,
+    categoriesLabel: "Test kategorileri",
     search: "Test ara",
     clear: "Aramayı temizle",
     questionCount: (count) => `${count} soru`,
     start: "Başla",
+    faqTitle: "Sık sorulan sorular",
     noResults: "Eşleşen test yok",
     noTests: "Henüz test yok",
     noResultsBody: (query) => `"${query}" ile eşleşen bir test bulunamadı.`,
+    noCategoryBody: "Bu kategoride henüz test yok.",
     noTestsBody: "Yeni testler eklendiğinde burada görünecek.",
   },
   en: {
     loading: "Loading tests…",
     title: "Personality tests",
-    subtitle: "Tests that take a few minutes. Answer the questions, then share your result in your story or with friends.",
+    subtitle: "Free short tests with no sign-up needed. Answer the questions, then share your result in your story or with friends.",
     count: (n) => (n === 1 ? "1 test" : `${n} tests`),
+    categoriesLabel: "Test categories",
     search: "Search tests",
     clear: "Clear search",
     questionCount: (count) => `${count} questions`,
     start: "Start",
+    faqTitle: "Frequently asked questions",
     noResults: "Nothing matches",
     noTests: "No tests yet",
     noResultsBody: (query) => `No test matches "${query}".`,
+    noCategoryBody: "There are no tests in this category yet.",
     noTestsBody: "New tests appear here when they are added.",
   },
 };
 
-export default function PersonalityTestClient({ initialTests = [] }) {
+export default function PersonalityTestClient({ initialTests = [], faqItems = [] }) {
   const locale = useLocale();
   const copy = COPY[locale] || COPY.tr;
 
   const [tests, setTests] = useState(initialTests);
   const [loading, setLoading] = useState(initialTests.length === 0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("all");
 
   useEffect(() => {
     if (initialTests.length > 0) return;
@@ -84,8 +92,20 @@ export default function PersonalityTestClient({ initialTests = [] }) {
     fetchTests();
   }, [initialTests]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = { all: tests.length };
+    for (const test of tests) {
+      const cat = classifyTestCategory(test);
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    return counts;
+  }, [tests]);
+
   const search = searchQuery.trim().toLocaleLowerCase(locale === "en" ? "en" : "tr");
   const filteredTests = tests.filter((test) => {
+    if (activeCategory !== "all" && classifyTestCategory(test) !== activeCategory) {
+      return false;
+    }
     if (!search) return true;
     const haystack = `${getLocalizedField(test, "title", locale) || ""} ${getLocalizedField(test, "description", locale) || ""}`;
     return haystack.toLocaleLowerCase(locale === "en" ? "en" : "tr").includes(search);
@@ -108,7 +128,9 @@ export default function PersonalityTestClient({ initialTests = [] }) {
 
         <div>
           {!loading && tests.length > 0 && (
-            <p className="mb-2 font-outlier text-sm tabular-nums text-muted-foreground">{copy.count(tests.length)}</p>
+            <p className="mb-2 font-outlier text-sm tabular-nums text-muted-foreground">
+              {copy.count(filteredTests.length)}
+            </p>
           )}
           <div className="relative">
             <Search
@@ -137,6 +159,40 @@ export default function PersonalityTestClient({ initialTests = [] }) {
         </div>
       </header>
 
+      {!loading && tests.length > 0 && (
+        <nav aria-label={copy.categoriesLabel} className="mt-6 flex flex-wrap gap-2">
+          {TEST_CATEGORIES.filter((cat) => cat.key === "all" || (categoryCounts[cat.key] || 0) > 0).map(
+            (cat) => {
+              const isSelected = activeCategory === cat.key;
+              const label = locale === "en" ? cat.en : cat.tr;
+              const count = categoryCounts[cat.key] || 0;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded border px-3.5 py-2 text-sm font-semibold transition-colors duration-micro ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                    isSelected
+                      ? "border-ink bg-ink text-paper"
+                      : "border-rule bg-paper-2 text-ink-2 hover:bg-paper-3 hover:text-ink"
+                  }`}
+                >
+                  <span>{label}</span>
+                  <span
+                    className={`font-outlier text-xs tabular-nums ${
+                      isSelected ? "text-paper/80" : "text-muted-foreground"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            }
+          )}
+        </nav>
+      )}
+
       {loading ? (
         <p className="mt-8 text-md text-ink-2">{copy.loading}</p>
       ) : filteredTests.length > 0 ? (
@@ -158,10 +214,32 @@ export default function PersonalityTestClient({ initialTests = [] }) {
       ) : (
         <div className="mt-8">
           <EmptyState
-            title={searchQuery ? copy.noResults : copy.noTests}
-            description={searchQuery ? copy.noResultsBody(searchQuery) : copy.noTestsBody}
+            title={searchQuery || activeCategory !== "all" ? copy.noResults : copy.noTests}
+            description={
+              searchQuery
+                ? copy.noResultsBody(searchQuery)
+                : activeCategory !== "all"
+                  ? copy.noCategoryBody
+                  : copy.noTestsBody
+            }
           />
         </div>
+      )}
+
+      {faqItems.length > 0 && (
+        <section aria-labelledby="hub-faq" className="mt-16 border-t border-rule pt-10 md:mt-20">
+          <h2 id="hub-faq" className="font-display text-2xl font-extrabold md:text-3xl">
+            {copy.faqTitle}
+          </h2>
+          <dl className="mt-6 max-w-3xl divide-y divide-rule border-y border-rule">
+            {faqItems.map((item) => (
+              <div key={item.question} className="py-5">
+                <dt className="font-display text-lg font-bold text-ink">{item.question}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-ink-2">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
     </div>
   );

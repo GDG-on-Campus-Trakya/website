@@ -5,6 +5,7 @@ import {
   getPublishedAnnouncements
 } from '@/lib/content-data';
 import { getAllTests } from '@/lib/personality-test';
+import { hasEnglishTranslation } from '@/lib/personality-seo';
 import { absoluteUrl, languageAlternates } from '@/lib/seo';
 
 export const revalidate = 3600;
@@ -46,7 +47,7 @@ export default async function sitemap() {
   return [
     ...STATIC_ROUTES.flatMap((route) => entriesFor(route)),
     ...events.flatMap((event) =>
-      entriesFor(`/events/${event.docId}`, event.updatedAt)
+      entriesFor(`/events/${event.docId}`, event.updatedAt || event.createdAt)
     ),
     ...announcements.flatMap((announcement) =>
       entriesFor(
@@ -60,6 +61,18 @@ export default async function sitemap() {
         project.updatedAt || project.createdAt
       )
     ),
-    ...tests.flatMap((test) => entriesFor(`/personality-test/${test.slug}`))
+    // Turkish-only tests stay out of /en/ in the sitemap so Google does not flag 34 duplicate pages.
+    ...tests.flatMap((test) => {
+      const path = `/personality-test/${test.slug}`;
+      if (hasEnglishTranslation(test)) {
+        return entriesFor(path, test.updatedAt);
+      }
+      return [
+        {
+          url: absoluteUrl('tr', path),
+          ...(test.updatedAt && { lastModified: new Date(test.updatedAt) })
+        }
+      ];
+    })
   ];
 }

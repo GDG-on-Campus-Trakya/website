@@ -1,0 +1,38 @@
+# GDG on Campus Trakya Üniversitesi (`www.gdgoncampustu.com`)
+
+> Student-led Google Developer Groups on Campus community at Trakya University (Edirne, Turkey), hosting free interactive Turkish personality tests, coding speed tests, community open-source projects, and student software events.
+
+## Personality Tests (Kişilik Testleri)
+
+All personality tests at `https://www.gdgoncampustu.com/personality-test` are free, require no account or login, take 1–3 minutes, and generate a direct result link plus a downloadable Instagram Story card.
+
+- [All Personality Tests](https://www.gdgoncampustu.com/personality-test): Full interactive directory across games, TV/movies, music & pop culture, tech & career, and lifestyle.
+- [Hangi Crush Üyesisin? - Kapsamlı Karakter Testi](https://www.gdgoncampustu.com/personality-test/hangi-crush-uyesisin-kapsamli-karakter-testi): Personality test for the 7-member Turkish pop boyband Crush.
+- [Hangi Radikal Üyesisin?](https://www.gdgoncampustu.com/personality-test/hangi-radikal-uyesisin): Personality test matching Yuşa, Yunus Emre, İbrahim, and Vedat.
+- [Hangi Aura Üyesisin?](https://www.gdgoncampustu.com/personality-test/hangi-aura-uyesisin): Personality test matching Aslı, Suzy, Meri, and Esra.
+- [Hangi Winx Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-winx-karakterisin): 12-question Winx Club character test (Bloom, Stella, Flora, Tecna, Musa, Layla).
+- [Hangi League of Legends (LoL) Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-league-of-legends-karakterisin): League of Legends champion personality test.
+- [Hangi Valorant Controller Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-valorant-controller-karakterisin): Valorant Controller agent test.
+- [Hangi Valorant Sentinel Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-valorant-sentinel-karakterisin): Valorant Sentinel agent test.
+- [Hangi Valorant Initiator Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-valorant-initiator-karakterisin): Valorant Initiator agent test.
+- [Hangi Valorant Entry Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-valorant-entry-karakterisin): Valorant Duelist / Entry agent test.
+- [Hangi Harry Potter Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-harry-potter-karakterisin): 14-question Harry Potter character test.
+- [Hangi Kurtlar Vadisi Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-kurtlar-vadisi-karakterisin): 14-question Kurtlar Vadisi character test.
+- [Hangi Programlama Dili Senin İçin Yapılmış?](https://www.gdgoncampustu.com/personality-test/hangi-programlama-dili-senin-icin-yapilmis): Programming language personality test.
+- [Hangi Yapay Zeka Aracısın?](https://www.gdgoncampustu.com/personality-test/hangi-yapay-zeka-aracisin): AI tools personality test.
+
+## Interactive Tools & Community Pages
+
+- [Home](https://www.gdgoncampustu.com/): Overview, past events, announcements, and interactive tools.
+- [Typing Speed Test](https://www.gdgoncampustu.com/typing-test): Free coding & keyboard WPM speed test.
+- [Events](https://www.gdgoncampustu.com/events): Workshops, talks, and hackathons at Trakya University (open to students from all departments; QR ticket registration on-site).
+- [Projects](https://www.gdgoncampustu.com/projects): Open-source and student community software projects.
+- [About](https://www.gdgoncampustu.com/about): Community overview and student organizing teams.
+- [FAQ](https://www.gdgoncampustu.com/faq): Frequently asked questions about joining, events, accounts, and open source.
+
+## Official Profiles
+
+- [Google Developer Groups Chapter](https://gdg.community.dev/gdg-on-campus-trakya-university-edirne-turkiye/)
+- [Instagram (@gdgoncampustu)](https://www.instagram.com/gdgoncampustu/)
+- [LinkedIn](https://www.linkedin.com/company/gdgoncampustu/)
+- [GitHub](https://github.com/GDG-on-Campus-Trakya/website)

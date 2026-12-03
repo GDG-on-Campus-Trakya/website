@@ -24,7 +24,7 @@ export function TestCard({ test, title, description, questionsLabel, startLabel,
         {test.imageUrl ? (
           <Image
             src={test.imageUrl}
-            alt=""
+            alt={title || ""}
             fill
             sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 112px"
             priority={priority}
@@ -74,7 +74,7 @@ export function ResultCard({ result, label, headingLevel = "h2", headingRef, pri
         <div className="relative aspect-square bg-paper-3 md:aspect-auto md:min-h-[28rem]">
           <Image
             src={result.imageUrl}
-            alt=""
+            alt={result.title || ""}
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
             priority={priority}

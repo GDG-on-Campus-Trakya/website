@@ -34,7 +34,6 @@ const BLOCKED_BOTS = [
   'selenium',
   'phantomjs',
   'squarespace',
-  'claudebot',
   'java/',
   'apache-httpclient',
   'scrapy',
@@ -43,11 +42,28 @@ const BLOCKED_BOTS = [
 ];
 
 const ALLOWED_BOTS = [
+  // Traditional search engines
   'googlebot',
+  'googleother',
+  'google-extended',
   'bingbot',
   'duckduckbot',
   'applebot',
   'yandexbot',
+  // AI search, answer engines, and live page fetchers
+  'oai-searchbot',
+  'chatgpt-user',
+  'gptbot',
+  'perplexitybot',
+  'perplexity-user',
+  'claudebot',
+  'claude-searchbot',
+  'claude-user',
+  'duckassistbot',
+  'mistralai-user',
+  'meta-externalagent',
+  'amazonbot',
+  // Social preview crawlers
   'slackbot',
   'twitterbot',
   'facebookexternalhit',

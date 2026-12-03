@@ -96,9 +96,9 @@ export default function DocumentLayout({ children, locale }) {
     },
     areaServed: locale === 'en' ? 'Trakya University' : 'Trakya Üniversitesi',
     sameAs: [
-      'https://gdg.community.dev/gdg-on-campus-trakya-universitesi-edirne-turkey/',
+      'https://gdg.community.dev/gdg-on-campus-trakya-university-edirne-turkiye/',
       'https://www.instagram.com/gdgoncampustu/',
-      'https://www.linkedin.com/company/gdscedirne/',
+      'https://www.linkedin.com/company/gdgoncampustu/',
       'https://github.com/GDG-on-Campus-Trakya'
     ],
     memberOf: {

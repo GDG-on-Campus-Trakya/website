@@ -22,8 +22,16 @@ const COPY = {
     notFound: "Bu test yok ya da kaldırılmış.",
     allTests: "Tüm testler",
     questions: (n) => `${n} soru`,
+    minutes: (n) => `yaklaşık ${n} dk`,
+    resultsCount: (n) => `${n} olası sonuç`,
+    freeNoSignup: "Ücretsiz · kayıt gerekmez",
     start: "Başla",
+    startNow: "Testi şimdi başlat",
     startHint: "Bir cevap seçince sıradaki soruya geçersin; istersen geri dönebilirsin.",
+    outcomesTitle: "Bu testte hangi sonuçlar çıkabilir?",
+    outcomesIntro: (n) => `Verdiğin cevaplara göre aşağıdaki ${n} sonuçtan sana en yakın olanı çıkar.`,
+    faqTitle: "Sık sorulan sorular",
+    relatedTitle: "Benzer ve diğer testler",
     question: (n, total) => `Soru ${n} / ${total}`,
     previous: "Önceki soru",
     next: "Sonraki soru",
@@ -50,8 +58,16 @@ const COPY = {
     notFound: "This test does not exist or has been removed.",
     allTests: "All tests",
     questions: (n) => (n === 1 ? "1 question" : `${n} questions`),
+    minutes: (n) => `about ${n} min`,
+    resultsCount: (n) => (n === 1 ? "1 possible result" : `${n} possible results`),
+    freeNoSignup: "Free · no account needed",
     start: "Start",
+    startNow: "Start the test now",
     startHint: "Picking an answer takes you to the next question; you can always go back.",
+    outcomesTitle: "What results can you get?",
+    outcomesIntro: (n) => `Your answers match you with the closest of these ${n} results.`,
+    faqTitle: "Frequently asked questions",
+    relatedTitle: "Similar and other tests",
     question: (n, total) => `Question ${n} of ${total}`,
     previous: "Previous question",
     next: "Next question",
@@ -80,6 +96,12 @@ const OPTION_TILES = [
   "bg-mark-blue text-brand-ink",
   "bg-mark-yellow text-ink",
   "bg-mark-green text-brand-ink",
+];
+const BORDER_MARKS = [
+  "border-mark-blue",
+  "border-mark-red",
+  "border-mark-yellow",
+  "border-mark-green",
 ];
 const LETTERS = ["A", "B", "C", "D"];
 const KEYS = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
@@ -111,7 +133,14 @@ function BackLink({ label }) {
   );
 }
 
-export default function PersonalityTestClient({ slug, initialTestData = null, moreTests = [] }) {
+export default function PersonalityTestClient({
+  slug,
+  initialTestData = null,
+  moreTests = [],
+  resultSummaries = [],
+  faqItems = [],
+  categoryLabel = null,
+}) {
   const locale = useLocale();
   const copy = COPY[locale] || COPY.tr;
 
@@ -297,6 +326,7 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
   const testDescription = getLocalizedField(testData, "description", locale);
 
   if (stage === "intro") {
+    const minutes = Math.max(1, Math.round(total / 5));
     return (
       <div className="mx-auto w-full max-w-page px-gutter pb-16 pt-6 md:pt-8">
         <BackLink label={copy.allTests} />
@@ -305,7 +335,7 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
             <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-2">
               <Image
                 src={testData.imageUrl}
-                alt=""
+                alt={testTitle || ""}
                 fill
                 priority
                 sizes="(min-width: 768px) 55vw, 100vw"
@@ -315,10 +345,17 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
             </div>
           )}
           <div className={testData.imageUrl ? "" : "md:col-span-2"}>
-            <div className="flex gap-1.5" aria-hidden="true">
-              {MARKS.map((mark) => (
-                <span key={mark} className={`h-2 w-10 rounded-sm ${mark}`} />
-              ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex gap-1.5" aria-hidden="true">
+                {MARKS.map((mark) => (
+                  <span key={mark} className={`h-2 w-10 rounded-sm ${mark}`} />
+                ))}
+              </div>
+              {categoryLabel && (
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                  {categoryLabel}
+                </span>
+              )}
             </div>
             <h1 className="mt-5 font-display text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[0.95] tracking-tight [overflow-wrap:anywhere]">
               {testTitle}
@@ -329,11 +366,108 @@ export default function PersonalityTestClient({ slug, initialTestData = null, mo
                 {copy.start}
                 <ArrowRight aria-hidden="true" />
               </Button>
-              <span className="font-outlier text-sm tabular-nums text-muted-foreground">{copy.questions(total)}</span>
+              <span className="font-outlier text-sm tabular-nums text-muted-foreground">
+                {[
+                  copy.questions(total),
+                  copy.minutes(minutes),
+                  resultSummaries.length > 0 ? copy.resultsCount(resultSummaries.length) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">{copy.startHint}</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {copy.freeNoSignup} — {copy.startHint}
+            </p>
           </div>
         </div>
+
+        {resultSummaries.length > 0 && (
+          <section aria-labelledby="possible-outcomes" className="mt-16 border-t border-rule pt-10 md:mt-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="possible-outcomes" className="font-display text-2xl font-extrabold md:text-3xl">
+                  {copy.outcomesTitle}
+                </h2>
+                <p className="mt-2 max-w-measure text-sm text-ink-2">
+                  {copy.outcomesIntro(resultSummaries.length)}
+                </p>
+              </div>
+              <Button variant="outline" onClick={() => go("questions", 0)}>
+                {copy.startNow}
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            </div>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {resultSummaries.map((entry, index) => (
+                <li
+                  key={entry.key}
+                  className={`flex flex-col rounded-lg border-t-4 bg-paper-2 p-5 ${entry.color ? "" : BORDER_MARKS[index % 4]}`}
+                  style={entry.color ? { borderTopColor: entry.color } : undefined}
+                >
+                  <h3 className="font-display text-xl font-extrabold leading-tight text-ink">
+                    {entry.title}
+                  </h3>
+                  {entry.description && (
+                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-2">
+                      {entry.description}
+                    </p>
+                  )}
+                  {entry.traits.length > 0 && (
+                    <ul className="mt-4 flex flex-wrap gap-1.5 pt-1">
+                      {entry.traits.slice(0, 4).map((trait) => (
+                        <li
+                          key={trait}
+                          className="rounded-full border border-rule bg-paper px-2.5 py-0.5 text-xs font-medium text-ink-2"
+                        >
+                          {trait}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {faqItems.length > 0 && (
+          <section aria-labelledby="test-faq" className="mt-16 border-t border-rule pt-10">
+            <h2 id="test-faq" className="font-display text-2xl font-extrabold md:text-3xl">
+              {copy.faqTitle}
+            </h2>
+            <dl className="mt-6 max-w-3xl divide-y divide-rule border-y border-rule">
+              {faqItems.map((item) => (
+                <div key={item.question} className="py-5">
+                  <dt className="font-display text-lg font-bold text-ink">{item.question}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-ink-2">{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {moreTests.length > 0 && (
+          <section aria-labelledby="intro-more-tests" className="mt-16 border-t border-rule pt-10">
+            <h2 id="intro-more-tests" className="font-display text-2xl font-extrabold md:text-3xl">
+              {copy.relatedTitle}
+            </h2>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {moreTests.map((test, index) => (
+                <li key={test.id}>
+                  <TestCard
+                    test={test}
+                    index={index + 1}
+                    title={getLocalizedField(test, "title", locale)}
+                    description={getLocalizedField(test, "description", locale)}
+                    questionsLabel={copy.questions(test.questionCount)}
+                    startLabel={copy.start}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     );
   }

@@ -10,7 +10,7 @@ const linkClass =
 const socialLinks = [
   {
     name: "LinkedIn",
-    url: "https://www.linkedin.com/company/gdscedirne/posts/?feedView=all"
+    url: "https://www.linkedin.com/company/gdgoncampustu/"
   },
   {
     name: "Instagram",
@@ -18,7 +18,7 @@ const socialLinks = [
   },
   {
     name: "GitHub",
-    url: "https://github.com/GDG-on-Campus-Trakya/GDG-on-Campus-Trakya-Website"
+    url: "https://github.com/GDG-on-Campus-Trakya/website"
   }
 ];
 
