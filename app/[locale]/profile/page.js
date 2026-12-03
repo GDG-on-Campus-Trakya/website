@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale } from "next-intl";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { auth, db } from "@/firebase";
 import { logger } from "@/utils/logger";
 import {

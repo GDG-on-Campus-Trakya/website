@@ -84,7 +84,10 @@ const handleI18nRouting = createMiddleware(routing);
 
 export function middleware(request) {
   const userAgent = request.headers.get('user-agent')?.toLowerCase() || '';
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
+  const ip =
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip') ||
+    'unknown';
   const pathname = request.nextUrl.pathname;
 
   const isBlockedBot = BLOCKED_BOTS.some((bot) => userAgent.includes(bot));

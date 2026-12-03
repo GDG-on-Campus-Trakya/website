@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { auth, db } from "@/firebase";
 import ImageUpload from "@/components/ImageUpload";
 import { StoragePaths } from "@/utils/storageUtils";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { logger } from "@/utils/logger";
 import {
   collection,

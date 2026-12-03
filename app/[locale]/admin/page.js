@@ -5,7 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { auth } from "@/firebase";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { checkUserRole, ROLES } from "@/utils/roleUtils";
 import { buildAdminNav } from "@/components/admin/adminNav";
 import { PageHeader, Section, Skeleton } from "@/components/ui/page";

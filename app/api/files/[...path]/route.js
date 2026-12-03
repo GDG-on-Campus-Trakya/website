@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export async function GET(request, { params }) {
   try {
-    const pathSegments = params.path;
+    const { path: pathSegments } = await params;
     const filePath = pathSegments.join("/");
 
     // Only allow access to public-files folder and block path traversal

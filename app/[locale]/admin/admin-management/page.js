@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { auth } from "@/firebase";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { ROLES } from "@/utils/roleUtils";

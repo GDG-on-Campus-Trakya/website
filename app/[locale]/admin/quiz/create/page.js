@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { auth, db } from "@/firebase";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { useRouter } from "@/i18n/navigation";

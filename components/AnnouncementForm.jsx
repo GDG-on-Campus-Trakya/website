@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { X, Upload, ImageIcon } from "lucide-react";
 import { announcementsUtils } from "../utils/announcementsUtils";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { auth, db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { toast } from "react-toastify";

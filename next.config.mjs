@@ -6,26 +6,21 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.js');
 const nextConfig = {
   // Output standalone for Docker/Vercel optimization
   output: 'standalone',
-  
-  // Enable SWC minification
-  swcMinify: true,
-  
+
   // Compiler optimizations
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? {
       exclude: ['error', 'warn']
     } : false,
   },
-  
+
   // Performance optimizations
   poweredByHeader: false,
   compress: true,
-  
+
   // Experimental features for better performance
   experimental: {
     optimizePackageImports: ['lucide-react'],
-    serverMinification: true,
-    optimisticClientCache: true, // Reduce edge requests
     scrollRestoration: true,
   },
   

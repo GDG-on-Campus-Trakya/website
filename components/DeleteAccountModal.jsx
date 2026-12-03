@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { useAuthState } from "react-firebase-hooks/auth";
+import { useAuthState } from "@/lib/firebase/useAuthState";
 import { auth } from "../firebase";
 import { popupResolver, preparePopupSignIn } from "@/lib/firebase/popupAuth";
 import { logger } from "@/utils/logger";
