@@ -235,3 +235,45 @@ test('lib/seo buildMetadata supports canonical override and disabling hreflang f
   assert.equal(enCopy.robots.follow, false);
   assert.equal(enCopy.title.absolute, 'Hangi Kahvesin? — 13 Soruluk Kişilik Testi');
 });
+
+test('lib/structured-data eventJsonLd includes GSC recommended endDate, performer, and free offers', () => {
+  const images = loadEsm('lib/images.js');
+  const seo = loadEsm('lib/seo.js', {
+    '@/i18n/locales': { defaultLocale: 'tr', locales: ['tr', 'en'] },
+    '@/lib/images': images,
+  });
+  const eventTime = loadEsm('utils/eventTime.js');
+  const structured = loadEsm('lib/structured-data.js', {
+    '@/lib/seo': seo,
+    '@/utils/eventTime': eventTime,
+    '@/utils/localeUtils': {
+      getLocalizedField: (obj, field) => obj?.[field] || '',
+    },
+  });
+
+  const data = structured.eventJsonLd(
+    {
+      docId: 'evt-1',
+      name: 'DevFest Trakya',
+      date: '2026-12-10',
+      time: '14:00',
+      location: 'Mühendislik Fakültesi',
+      createdAt: '2026-11-20T10:00:00.000Z',
+    },
+    'tr',
+    { description: 'Topluluk konferansı', image: 'https://gdgoncampustu.com/poster.png' }
+  );
+
+  assert.equal(data['@type'], 'Event');
+  assert.equal(data.startDate, '2026-12-10T14:00:00+03:00');
+  assert.equal(data.endDate, '2026-12-10T16:00:00+03:00');
+  assert.equal(data.isAccessibleForFree, true);
+  assert.equal(data.performer['@type'], 'PerformingGroup');
+  assert.ok(data.performer.name.length > 0);
+  assert.equal(data.offers['@type'], 'Offer');
+  assert.equal(data.offers.price, 0);
+  assert.equal(data.offers.priceCurrency, 'TRY');
+  assert.equal(data.offers.availability, 'https://schema.org/InStock');
+  assert.equal(data.offers.url, data.url);
+  assert.equal(data.offers.validFrom, '2026-11-20T13:00:00+03:00');
+});
