@@ -22,6 +22,7 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
     scrollRestoration: true,
+    turbopackPluginRuntimeStrategy: 'workerThreads',
   },
   
   // Logging - Disable in production to reduce noise

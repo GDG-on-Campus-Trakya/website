@@ -2,12 +2,14 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { test } = require('node:test');
 const { getPageStaticInfo } = require('next/dist/build/analysis/get-page-static-info');
+const { loadBindings } = require('next/dist/build/swc');
 
 test('Firebase auth helpers bypass locale routing while pages still use it', async () => {
+  await loadBindings();
   const info = await getPageStaticInfo({
-    pageFilePath: path.join(__dirname, '..', 'middleware.js'),
+    pageFilePath: path.join(__dirname, '..', 'proxy.js'),
     nextConfig: {},
-    page: '/middleware',
+    page: '/proxy',
     pageType: 'pages',
     isDev: false
   });

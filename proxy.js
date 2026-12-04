@@ -82,7 +82,7 @@ const PRIVATE_NO_STORE_PATHS =
 
 const handleI18nRouting = createMiddleware(routing);
 
-export function middleware(request) {
+export function proxy(request) {
   const userAgent = request.headers.get('user-agent')?.toLowerCase() || '';
   const ip =
     request.headers.get('x-forwarded-for') ||
@@ -144,7 +144,7 @@ export function middleware(request) {
 
 export const config = {
   // Firebase auth helpers must reach the proxy rewrite without a locale prefix.
-  // Metadata image routes (opengraph-image, twitter-image, apple-icon, og) and healthz bypass middleware.
+  // Metadata image routes (opengraph-image, twitter-image, apple-icon, og) and healthz bypass proxy.
   matcher: [
     '/((?!__/auth(?:/|$)|api|og(?:/|$)|healthz(?:/|$)|_next|favicon.ico|opengraph-image|twitter-image|apple-icon|.*\\..*).*)'
   ]

@@ -160,11 +160,11 @@ test('personality-seo clusters related tests by topic before falling back to nei
   }
 });
 
-test('middleware allows major AI search crawlers while keeping SEO scrapers and attack scanners blocked', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'middleware.js'), 'utf8');
+test('proxy allows major AI search crawlers while keeping SEO scrapers and attack scanners blocked', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'proxy.js'), 'utf8');
   const blockedMatch = src.match(/const BLOCKED_BOTS = \[([\s\S]*?)\];/);
   const allowedMatch = src.match(/const ALLOWED_BOTS = \[([\s\S]*?)\];/);
-  assert.ok(blockedMatch && allowedMatch, 'middleware.js must define BLOCKED_BOTS and ALLOWED_BOTS');
+  assert.ok(blockedMatch && allowedMatch, 'proxy.js must define BLOCKED_BOTS and ALLOWED_BOTS');
 
   const blocked = Array.from(blockedMatch[1].matchAll(/'([^']+)'/g), (m) => m[1]);
   const allowed = Array.from(allowedMatch[1].matchAll(/'([^']+)'/g), (m) => m[1]);
