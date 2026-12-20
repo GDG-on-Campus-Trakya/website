@@ -8,7 +8,7 @@ import { generateSlug } from "@/lib/slug";
 import { classifyTestCategory, TEST_CATEGORIES } from "@/lib/personality-seo";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/utils/localeUtils";
-import { ArrowRight, Disc3, UsersRound, Search, X } from "lucide-react";
+import { ArrowRight, Disc3, UsersRound, Search, Trophy, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/page";
@@ -161,13 +161,14 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
         </div>
       </header>
 
-      <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+      <div className="grid divide-y divide-rule border-b border-rule md:grid-cols-3 md:divide-x md:divide-y-0">
         {[
-          ["tr-pop", Disc3, locale === "en" ? "TR-Pop quizzes" : "TR-Pop testleri"],
-          ["beni-ne-kadar-taniyorsun", UsersRound, locale === "en" ? "How well do you know me?" : "Beni ne kadar tanıyorsun?"],
+          ["/bilgi-testleri", Trophy, locale === "en" ? "Trivia quizzes (Turkish)" : "Bilgi testleri"],
+          ["/personality-test/tr-pop", Disc3, locale === "en" ? "TR-Pop quizzes" : "TR-Pop testleri"],
+          ["/personality-test/beni-ne-kadar-taniyorsun", UsersRound, locale === "en" ? "How well do you know me?" : "Beni ne kadar tanıyorsun?"],
         ].map(([path, Icon, title]) => (
-          <Link key={path} href={`/personality-test/${path}`} prefetch={false}
-            className="group flex items-center gap-3 py-4 text-brand hover:underline focus-visible:outline-ring sm:pr-5 sm:last:pl-5">
+          <Link key={path} href={path} prefetch={false}
+            className="group flex items-center gap-3 py-4 text-brand hover:underline focus-visible:outline-ring md:px-4 md:first:pl-0 md:last:pr-0">
             <Icon aria-hidden="true" className="size-6 shrink-0" />
             <span className="font-display text-xl font-bold">{title}</span>
             <ArrowRight aria-hidden="true" className="ml-auto size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />

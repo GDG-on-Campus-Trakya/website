@@ -36,10 +36,10 @@ export function ImageCredit({ credit, cover = false }) {
  * A test in a grid: cover, title, two lines of description, question count. On phones it is a
  * compact row (picture left, no description) so thirty-odd tests stay a short scroll.
  */
-export function TestCard({ test, title, description, questionsLabel, startLabel, index = 0, priority = false }) {
+export function TestCard({ test, title, description, questionsLabel, startLabel, index = 0, priority = false, href }) {
   return (
     <Link
-      href={`/personality-test/${test.slug}`}
+      href={href ?? `/personality-test/${test.slug}`}
       prefetch={false}
       className="group flex h-full overflow-hidden rounded-lg bg-paper-2 transition-colors duration-micro ease-out hover:bg-paper-3 sm:flex-col"
     >

@@ -49,6 +49,9 @@ export default async function TrPopPage({ params }) {
       <header className="mt-6 border-b border-rule pb-7">
         <h1 className="font-display text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-none tracking-tight">{title}</h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-2">{description}</p>
+        <Link href="/bilgi-testleri#tr-pop" className="mt-4 inline-block font-bold text-brand underline underline-offset-4">
+          {locale === "tr" ? "TR-Pop bilgi testlerini çöz" : "Try TR-Pop trivia in Turkish"}
+        </Link>
       </header>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {tests.map((test, i) => (

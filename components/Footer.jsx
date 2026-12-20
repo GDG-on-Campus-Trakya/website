@@ -35,7 +35,8 @@ export default async function Footer() {
     { href: "/faq", label: t("faq") },
     { href: "/game", label: t("game") },
     { href: "/typing-test", label: t("typingTest") },
-    { href: "/personality-test", label: t("personalityTest") }
+    { href: "/personality-test", label: t("personalityTest") },
+    { href: "/bilgi-testleri", label: t("knowledgeTests") }
   ];
 
   const legalLinks = [

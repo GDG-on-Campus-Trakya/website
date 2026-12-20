@@ -139,6 +139,7 @@ export default function PersonalityTestClient({
   slug,
   initialTestData = null,
   coverCredit = null,
+  trivia = null,
   moreTests = [],
   resultSummaries = [],
   faqItems = [],
@@ -336,6 +337,12 @@ export default function PersonalityTestClient({
 
   const testTitle = getLocalizedField(testData, "title", locale);
   const testDescription = getLocalizedField(testData, "description", locale);
+  const knowledgeLink = trivia && (
+    <Link href={trivia.href} prefetch={false} className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-4">
+      {locale === "tr" ? "Bilgi testi" : "Trivia in Turkish"} · {trivia.title}
+      <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+    </Link>
+  );
 
   if (stage === "intro") {
     const minutes = Math.max(1, Math.round(total / 5));
@@ -343,6 +350,7 @@ export default function PersonalityTestClient({
       <div className="mx-auto w-full max-w-page px-gutter pb-16 pt-6 md:pt-8">
         <div className="flex flex-wrap items-center gap-4">
           <BackLink label={copy.allTests} />
+          {knowledgeLink}
           {isTrPop(testData) && (
             <Link href="/personality-test/tr-pop" className="text-sm font-semibold text-brand hover:underline">
               {locale === "tr" ? "TR-Pop testleri" : "TR-Pop quizzes"}
@@ -579,6 +587,7 @@ export default function PersonalityTestClient({
 
         <div className="mt-4">
           <ResultCard result={result} label={copy.yourResult} headingLevel="h1" headingRef={headingRef} priority>
+            {knowledgeLink && <div className="mt-6">{knowledgeLink}</div>}
             {friend && (
               <section className="mt-6 border-t border-rule pt-5">
                 <h2 className="font-display text-2xl font-bold">

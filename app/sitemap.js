@@ -7,6 +7,7 @@ import {
 import { getAllTests } from '@/lib/personality-test';
 import { hasEnglishTranslation } from '@/lib/personality-seo';
 import { absoluteUrl, languageAlternates } from '@/lib/seo';
+import { hub, quizzes } from '@/lib/knowledge/catalog.mjs';
 
 export const revalidate = 3600;
 
@@ -48,6 +49,8 @@ export default async function sitemap() {
 
   return [
     ...STATIC_ROUTES.flatMap((route) => entriesFor(route)),
+    { url: absoluteUrl('tr', hub) },
+    ...quizzes.map(({ slug }) => ({ url: absoluteUrl('tr', hub + '/' + slug) })),
     ...events.flatMap((event) =>
       entriesFor(`/events/${event.docId}`, event.updatedAt || event.createdAt)
     ),
