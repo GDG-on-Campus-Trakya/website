@@ -45,7 +45,8 @@ function toDataUrl(buffer, type) {
 // does not accept WebP, so every result picture goes through it.
 async function loadImage(origin, src, width) {
   if (!src) return null;
-  const attempts = [`${origin}/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=80`, src];
+  const attempts = [`${origin}/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`];
+  if (src.startsWith('https://')) attempts.push(src);
   for (const url of attempts) {
     try {
       const response = await fetch(url, { headers: { Accept: 'image/jpeg,image/png;q=0.9' } });
@@ -78,6 +79,12 @@ function titleSize(title, sizes) {
   if (length <= 22) return sizes[1];
   if (length <= 36) return sizes[2];
   return sizes[3];
+}
+
+// A long unbroken name like SEVENTEEN must also fit on a single line.
+function fitName(title, size, width) {
+  const longest = Math.max(...title.split(/\s+/).map(word => word.length));
+  return Math.min(size, Math.floor(width / (longest * 0.69)));
 }
 
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
@@ -115,6 +122,15 @@ function Traits({ traits, size }) {
   );
 }
 
+function ResultLabel({ label, source, story = false }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: INK_2 }}>
+      <div style={{ display: 'flex', fontSize: story ? 30 : 22, letterSpacing: 3, textTransform: 'uppercase' }}>{label}</div>
+      {source && <div style={{ display: 'flex', fontSize: story ? 24 : 18 }}>{source}</div>}
+    </div>
+  );
+}
+
 // Bricolage at weight 800 runs about half an em a character, Plex at 42px about 40 characters a
 // line: enough to guess how many lines the titles take, so the picture can fill the rest.
 function storyImageHeight(test, result, titleFontSize) {
@@ -127,8 +143,11 @@ function storyImageHeight(test, result, titleFontSize) {
 function Story({ test, result, image, copy }) {
   const color = result.color || GOOGLE[0];
   const onColor = textOn(color);
-  const titleFontSize = titleSize(result.title, image ? [132, 108, 84, 68] : [168, 136, 108, 84]);
-  const imageHeight = storyImageHeight(test, result, titleFontSize);
+  const credited = image && result.imageSource;
+  const size = titleSize(result.title, image ? [132, 108, 84, 68] : [168, 136, 108, 84]);
+  const titleFontSize = credited ? fitName(result.title, size, 824) : size;
+  const available = storyImageHeight(test, result, titleFontSize);
+  const imageHeight = credited ? Math.min(824, available - 180) : available;
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: color, padding: 72, fontFamily: 'Plex' }}>
       <div style={{ display: 'flex' }}>
@@ -141,10 +160,10 @@ function Story({ test, result, image, copy }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: 40, background: PAPER, borderRadius: 48, padding: 56 }}>
         {image && (
-          <img src={image} width={824} height={imageHeight} style={{ width: 824, height: imageHeight, borderRadius: 32, objectFit: 'cover', objectPosition: 'top' }} />
+          <img src={image} width={824} height={imageHeight} style={{ width: 824, height: imageHeight, borderRadius: 32, objectFit: credited ? 'contain' : 'cover', objectPosition: credited ? 'center' : 'top' }} />
         )}
-        <div style={{ display: 'flex', marginTop: image ? 44 : 0, fontSize: 30, letterSpacing: 4, color: INK_2, textTransform: 'uppercase' }}>
-          {copy.mine}
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: image ? 44 : 0 }}>
+          <ResultLabel label={copy.mine} source={credited} story />
         </div>
         <div
           style={{
@@ -159,8 +178,8 @@ function Story({ test, result, image, copy }) {
         >
           {clip(result.title, 60)}
         </div>
-        {!image && result.description && (
-          <div style={{ display: 'flex', marginTop: 32, fontSize: 40, lineHeight: 1.35, color: INK_2 }}>{clip(result.description, 220)}</div>
+        {(!image || credited) && result.description && (
+          <div style={{ display: 'flex', marginTop: 28, fontSize: image ? 34 : 40, lineHeight: 1.3, color: INK_2 }}>{clip(result.description, image ? 160 : 220)}</div>
         )}
         <div style={{ display: 'flex', marginTop: 36 }}>
           <Traits traits={result.traits} size={30} />
@@ -177,19 +196,20 @@ function Story({ test, result, image, copy }) {
 
 function Preview({ test, result, image, copy }) {
   const color = result.color || GOOGLE[0];
+  const size = titleSize(result.title, image ? [96, 76, 60, 48] : [120, 96, 76, 60]);
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', background: PAPER, fontFamily: 'Plex', borderTop: `16px solid ${color}` }}>
-      {image && <img src={image} width={614} height={614} style={{ width: 614, height: 614, objectFit: 'cover', objectPosition: 'top' }} />}
+      {image && <img src={image} width={614} height={614} style={{ width: 614, height: 614, objectFit: result.imageSource ? 'contain' : 'cover', objectPosition: result.imageSource ? 'center' : 'top' }} />}
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1, width: image ? 586 : 1200, padding: '44px 52px' }}>
         <div style={{ display: 'flex', fontSize: 28, color: INK_2, lineHeight: 1.25 }}>{clip(test.title, 70)}</div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 22, letterSpacing: 3, color: INK_2, textTransform: 'uppercase' }}>{copy.result}</div>
+          <ResultLabel label={copy.result} source={image && result.imageSource} />
           <div
             style={{
               display: 'flex',
               marginTop: 8,
               fontFamily: 'Display',
-              fontSize: titleSize(result.title, image ? [96, 76, 60, 48] : [120, 96, 76, 60]),
+              fontSize: image && result.imageSource ? fitName(result.title, size, 482) : size,
               lineHeight: 0.98,
               letterSpacing: -2,
               color: INK,
@@ -222,7 +242,7 @@ export async function GET(request, { params }) {
   const result = test.results.find((entry) => entry.slug === resultSlug);
   if (!result) return new Response('Not found', { status: 404 });
 
-  const drawn = [test.title, result.title, result.description, ...result.traits, ...Object.values(copy), SITE, 'GDG on Campus Trakya ·…0123456789']
+  const drawn = [test.title, result.title, result.description, result.imageSource, ...result.traits, ...Object.values(copy), SITE, 'GDG on Campus Trakya ·…0123456789']
     .join(' ');
   const text = `${drawn} ${drawn.toUpperCase()} ${drawn.toLocaleUpperCase('tr')}`;
   const [image, display, plex] = await Promise.all([

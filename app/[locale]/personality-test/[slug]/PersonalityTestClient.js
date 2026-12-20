@@ -16,7 +16,7 @@ import { trackQuiz } from "@/lib/personality/analytics";
 import { ArrowLeft, ArrowRight, Check, Download, Link2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/page";
-import { MARKS, ResultCard, TestCard } from "@/components/personality/cards";
+import { ImageCredit, MARKS, ResultCard, TestCard } from "@/components/personality/cards";
 
 const COPY = {
   tr: {
@@ -363,23 +363,7 @@ export default function PersonalityTestClient({
                   className="object-cover"
                 />
               </div>
-              {coverCredit && (
-                <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {locale === "en" ? "Cover image" : "Kapak görseli"} ·{" "}
-                  <a href={coverCredit.url} title={coverCredit.title} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                    {coverCredit.author}
-                  </a>
-                  {coverCredit.license && (
-                    <>
-                      {" · "}
-                      <a href={coverCredit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                        {coverCredit.license}
-                      </a>
-                      {" · "}{locale === "en" ? "Cropped" : "Kırpıldı"}
-                    </>
-                  )}
-                </figcaption>
-              )}
+              {coverCredit && <ImageCredit credit={coverCredit} cover />}
             </figure>
           )}
           <div className={testData.imageUrl ? "" : "md:col-span-2"}>

@@ -65,6 +65,39 @@ test('each editorial cover links to a source and only declares a license with a 
   }
 });
 
+test('all 84 editorial results have local pictures and preserve attribution when shared', async () => {
+  const { catalog } = await import('../lib/personality/catalog.mjs');
+  const { publicTest, findResult } = loadEsm('lib/personality-result.js', { './slug': loadEsm('lib/slug.js') });
+  const images = new Set();
+  let total = 0;
+  for (const { data } of catalog) {
+    const shared = publicTest(data).results;
+    assert.equal(new Set(shared.map(item => item.imageUrl)).size, shared.length, data.slug);
+    for (const item of shared) {
+      const result = findResult(data, item.slug);
+      const credit = result.imageCredit;
+      assert.match(item.imageUrl, /^\/test-(results|covers)\/[a-z0-9-]+\.webp$/);
+      assert.equal(item.imageUrl, result.imageUrl);
+      assert.ok(fs.existsSync(path.join(ROOT, 'public', item.imageUrl)), item.imageUrl);
+      assert.ok(credit.author && item.imageSource.includes(credit.author));
+      assert.equal(new URL(credit.url).protocol, 'https:');
+      if (credit.license) {
+        assert.ok(item.imageSource.includes(credit.license));
+        assert.equal(new URL(credit.licenseUrl).hostname, 'creativecommons.org');
+      }
+      images.add(item.imageUrl);
+      total++;
+    }
+  }
+  assert.equal(total, 84);
+  assert.equal(images.size, 78);
+  const results = slug => catalog.find(({ data }) => data.slug === slug).data.results;
+  assert.equal(results('hangi-tr-pop-uyesisin').meri.imageUrl, '/test-results/aura-meri.webp');
+  assert.equal(results('hangi-winx-gucune-sahipsin').ates.imageUrl, '/test-results/winx-bloom.webp');
+  assert.notEqual(results('hangi-vibe-uyesisin').arda.imageUrl,
+    results('hangi-crush-uyesiyle-en-iyi-arkadas-olurdun').arda.imageUrl);
+});
+
 test('editorial catalog has unique URLs, covers and achievable results', async () => {
   const { catalog, combineTests } = await import('../lib/personality/catalog.mjs');
   const { pickResult, findResult } = loadEsm('lib/personality-result.js', { './slug': loadEsm('lib/slug.js') });
@@ -93,6 +126,8 @@ test('editorial catalog has unique URLs, covers and achievable results', async (
       assert.ok(choices.every(i => i >= 0));
       const winner = pickResult(data, choices);
       assert.equal(winner.key, key);
+      assert.equal(winner.imageUrl, data.results[key].imageUrl);
+      assert.equal(winner.imageCredit.url, data.results[key].imageCredit.url);
       assert.equal(findResult(data, winner.slug).key, key);
     }
   }

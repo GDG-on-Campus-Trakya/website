@@ -2,11 +2,35 @@
  * Cards used by the test list, the test page and the shared result page.
  */
 import Image from "next/image";
+import { useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { canOptimizeImage } from "@/lib/images";
 
 export const MARKS = ["bg-mark-blue", "bg-mark-red", "bg-mark-yellow", "bg-mark-green"];
+
+export function ImageCredit({ credit, cover = false }) {
+  const en = useLocale() === "en";
+  if (!credit?.url?.startsWith("https://")) return null;
+  const label = cover ? (en ? "Cover image" : "Kapak görseli") : (en ? "Image source" : "Görsel kaynağı");
+  return (
+    <figcaption className={`text-xs leading-relaxed text-muted-foreground ${cover ? "mt-2" : "px-4 py-3 text-center"}`}>
+      {label} ·{" "}
+      <a href={credit.url} title={credit.title} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+        {credit.author}
+      </a>
+      {credit.license && credit.licenseUrl?.startsWith("https://") && (
+        <>
+          {" · "}
+          <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            {credit.license}
+          </a>
+          {" · "}{en ? "Cropped" : "Kırpıldı"}
+        </>
+      )}
+    </figcaption>
+  );
+}
 
 /**
  * A test in a grid: cover, title, two lines of description, question count. On phones it is a
@@ -65,23 +89,31 @@ export function TestCard({ test, title, description, questionsLabel, startLabel,
  */
 export function ResultCard({ result, label, headingLevel = "h2", headingRef, priority = false, children }) {
   const Heading = headingLevel;
+  const sizes = "(min-width: 768px) 40vw, 100vw";
   return (
     <article
       className={`grid overflow-hidden rounded-lg border-t-8 bg-paper-2 ${result.imageUrl ? "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : ""} ${result.color ? "" : "border-brand"}`}
       style={result.color ? { borderTopColor: result.color } : undefined}
     >
       {result.imageUrl && (
-        <div className="relative aspect-square bg-paper-3 md:aspect-auto md:min-h-[28rem]">
-          <Image
-            src={result.imageUrl}
-            alt={result.title || ""}
-            fill
-            sizes="(min-width: 768px) 40vw, 100vw"
-            priority={priority}
-            unoptimized={!canOptimizeImage(result.imageUrl)}
-            className="object-cover object-top"
-          />
-        </div>
+        <figure className="flex min-w-0 flex-col bg-paper-3">
+          <div className="relative aspect-square w-full overflow-hidden md:aspect-auto md:min-h-[28rem] md:flex-1">
+            {result.imageCredit && (
+              <Image src={result.imageUrl} alt="" aria-hidden="true" fill sizes={sizes}
+                className="scale-110 object-cover opacity-60 blur-xl" />
+            )}
+            <Image
+              src={result.imageUrl}
+              alt={result.title || ""}
+              fill
+              sizes={sizes}
+              priority={priority}
+              unoptimized={!canOptimizeImage(result.imageUrl)}
+              className={result.imageCredit ? "object-contain" : "object-cover object-top"}
+            />
+          </div>
+          {result.imageCredit && <ImageCredit credit={result.imageCredit} />}
+        </figure>
       )}
       <div className="flex min-w-0 flex-col p-6 md:p-10">
         {label && <p className="text-sm font-bold uppercase tracking-[0.12em] text-ink-2">{label}</p>}
