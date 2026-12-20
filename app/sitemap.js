@@ -22,6 +22,8 @@ const STATIC_ROUTES = [
   '/faq',
   '/social',
   '/personality-test',
+  '/personality-test/tr-pop',
+  '/personality-test/beni-ne-kadar-taniyorsun',
   '/typing-test',
   '/privacy',
   '/terms',

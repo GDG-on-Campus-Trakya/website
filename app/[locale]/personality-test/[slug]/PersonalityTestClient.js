@@ -10,7 +10,9 @@ import Image from "next/image";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/utils/localeUtils";
 import { canOptimizeImage } from "@/lib/images";
-import { pickResult } from "@/lib/personality-result";
+import { findResult, pickResult } from "@/lib/personality-result";
+import { isTrPop } from "@/lib/personality-seo";
+import { trackQuiz } from "@/lib/personality/analytics";
 import { ArrowLeft, ArrowRight, Check, Download, Link2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/page";
@@ -136,6 +138,7 @@ function BackLink({ label }) {
 export default function PersonalityTestClient({
   slug,
   initialTestData = null,
+  coverCredit = null,
   moreTests = [],
   resultSummaries = [],
   faqItems = [],
@@ -153,6 +156,7 @@ export default function PersonalityTestClient({
   const [story, setStory] = useState({ status: "idle", blob: null });
   const [shareStatus, setShareStatus] = useState(null);
   const [canNativeShare, setCanNativeShare] = useState(false);
+  const [friend, setFriend] = useState(null);
 
   const topRef = useRef(null);
   const headingRef = useRef(null);
@@ -199,6 +203,12 @@ export default function PersonalityTestClient({
 
   const total = testData?.questions?.length || 0;
 
+  useEffect(() => {
+    if (!testData) return;
+    const match = window.location.hash.match(/^#compare=([^&]+)$/);
+    if (match) setFriend(findResult(testData, match[1]));
+  }, [testData]);
+
   // A new screen: bring its top into view and move focus to its heading for screen readers.
   useEffect(() => {
     if (!moved.current) return;
@@ -215,6 +225,7 @@ export default function PersonalityTestClient({
 
   const finish = (finalAnswers) => {
     const picked = pickResult(testData, finalAnswers);
+    trackQuiz("quiz_complete", slug);
     setResult(picked);
     setStory({ status: "idle", blob: null });
     setShareStatus(null);
@@ -293,6 +304,7 @@ export default function PersonalityTestClient({
   }, [result, slug, locale, storyKey]);
 
   const restart = () => {
+    trackQuiz("quiz_start", slug);
     setAnswers([]);
     setResult(null);
     if (testPath.current) window.history.replaceState(null, "", testPath.current);
@@ -329,20 +341,46 @@ export default function PersonalityTestClient({
     const minutes = Math.max(1, Math.round(total / 5));
     return (
       <div className="mx-auto w-full max-w-page px-gutter pb-16 pt-6 md:pt-8">
-        <BackLink label={copy.allTests} />
+        <div className="flex flex-wrap items-center gap-4">
+          <BackLink label={copy.allTests} />
+          {isTrPop(testData) && (
+            <Link href="/personality-test/tr-pop" className="text-sm font-semibold text-brand hover:underline">
+              {locale === "tr" ? "TR-Pop testleri" : "TR-Pop quizzes"}
+            </Link>
+          )}
+        </div>
         <div className="mt-4 grid items-center gap-8 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-12">
           {testData.imageUrl && (
-            <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-2">
-              <Image
-                src={testData.imageUrl}
-                alt={testTitle || ""}
-                fill
-                priority
-                sizes="(min-width: 768px) 55vw, 100vw"
-                unoptimized={!canOptimizeImage(testData.imageUrl)}
-                className="object-cover"
-              />
-            </div>
+            <figure className="min-w-0">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-2">
+                <Image
+                  src={testData.imageUrl}
+                  alt={testTitle || ""}
+                  fill
+                  priority
+                  sizes="(min-width: 768px) 55vw, 100vw"
+                  unoptimized={!canOptimizeImage(testData.imageUrl)}
+                  className="object-cover"
+                />
+              </div>
+              {coverCredit && (
+                <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {locale === "en" ? "Cover image" : "Kapak görseli"} ·{" "}
+                  <a href={coverCredit.url} title={coverCredit.title} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                    {coverCredit.author}
+                  </a>
+                  {coverCredit.license && (
+                    <>
+                      {" · "}
+                      <a href={coverCredit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                        {coverCredit.license}
+                      </a>
+                      {" · "}{locale === "en" ? "Cropped" : "Kırpıldı"}
+                    </>
+                  )}
+                </figcaption>
+              )}
+            </figure>
           )}
           <div className={testData.imageUrl ? "" : "md:col-span-2"}>
             <div className="flex flex-wrap items-center gap-3">
@@ -362,7 +400,7 @@ export default function PersonalityTestClient({
             </h1>
             {testDescription && <p className="mt-5 max-w-measure text-lg text-ink-2">{testDescription}</p>}
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button size="lg" onClick={() => go("questions", 0)}>
+              <Button size="lg" onClick={restart}>
                 {copy.start}
                 <ArrowRight aria-hidden="true" />
               </Button>
@@ -377,7 +415,9 @@ export default function PersonalityTestClient({
               </span>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              {copy.freeNoSignup} — {copy.startHint}
+              {friend
+                ? (locale === "tr" ? "Bitirdiğinde arkadaşının sonucuyla kendi sonucunu yan yana göreceksin." : "Finish to see your result alongside your friend’s.")
+                : `${copy.freeNoSignup} — ${copy.startHint}`}
             </p>
           </div>
         </div>
@@ -506,6 +546,7 @@ export default function PersonalityTestClient({
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file] });
+          trackQuiz("quiz_share", slug, "story");
           return;
         } catch (error) {
           // Closing the share sheet rejects with AbortError; nothing to report.
@@ -517,12 +558,14 @@ export default function PersonalityTestClient({
       link.href = url;
       link.download = fileName;
       link.click();
+      trackQuiz("quiz_download", slug, "story");
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     const shareNatively = async () => {
       try {
         await navigator.share({ text: shareText(), url: shareUrl() });
+        trackQuiz("quiz_share", slug, "native");
       } catch {
         // Closing the share sheet rejects too; nothing to report.
       }
@@ -531,13 +574,17 @@ export default function PersonalityTestClient({
     const copyLink = async () => {
       try {
         await navigator.clipboard.writeText(shareUrl());
+        trackQuiz("quiz_copy", slug);
         setShareStatus("copied");
       } catch {
         setShareStatus("copyFailed");
       }
     };
 
-    const open = (url) => window.open(url, "_blank", "noopener,noreferrer");
+    const open = (url) => {
+      window.open(url, "_blank", "noopener,noreferrer");
+      trackQuiz("quiz_share_intent", slug, new URL(url).hostname);
+    };
 
     return (
       <div ref={topRef} className="mx-auto w-full max-w-page scroll-mt-20 px-gutter pb-16 pt-6 md:pt-8">
@@ -548,10 +595,31 @@ export default function PersonalityTestClient({
 
         <div className="mt-4">
           <ResultCard result={result} label={copy.yourResult} headingLevel="h1" headingRef={headingRef} priority>
+            {friend && (
+              <section className="mt-6 border-t border-rule pt-5">
+                <h2 className="font-display text-2xl font-bold">
+                  {friend.slug === result.slug
+                    ? (locale === "tr" ? "Aynı sonuç çıktı!" : "You matched!")
+                    : (locale === "tr" ? "Farklı sonuçlar çıktı" : "Different results")}
+                </h2>
+                <dl className="mt-3 grid grid-cols-2 gap-3">
+                  {[result, friend].map((entry, i) => (
+                    <div key={i} className="min-w-0 rounded bg-paper p-3">
+                      <dt className="text-sm text-ink-2">{(locale === "tr" ? ["Sen", "Arkadaşın"] : ["You", "Your friend"])[i]}</dt>
+                      <dd className="font-display text-lg font-bold [overflow-wrap:anywhere]">{entry.title}</dd>
+                      <dd className="text-sm text-ink-2">{entry.traits?.join(" · ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
             <div className="mt-8 border-t border-rule pt-6">
               <h2 className="text-sm font-semibold text-ink">
                 {copy.share}
               </h2>
+              <p className="mt-1 text-sm text-ink-2">
+                {locale === "tr" ? "Sonuç bağlantını gönder. Arkadaşın testi çözünce sonuçlarınızı karşılaştırabilir." : "Share your result link so a friend can take the quiz and compare results."}
+              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {story.status !== "failed" && (
                   <Button

@@ -9,6 +9,10 @@ const Analytics = dynamic(
   { ssr: false }
 );
 
+function stripInvite(event) {
+  return { ...event, url: event.url.split('#')[0] };
+}
+
 export default function ConditionalAnalytics() {
   const [canTrack, setCanTrack] = useState(false);
 
@@ -34,5 +38,5 @@ export default function ConditionalAnalytics() {
     return null;
   }
 
-  return <Analytics />;
+  return <Analytics beforeSend={stripInvite} />;
 }

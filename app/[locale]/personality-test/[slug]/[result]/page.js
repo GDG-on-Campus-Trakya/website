@@ -21,7 +21,7 @@ const COPY = {
     label: (test) => `${test} sonucu`,
     yours: "Sen ne çıkacaksın?",
     yoursBody: (n) => `${n} soru, birkaç dakika. Sonucunu sen de paylaşabilirsin.`,
-    take: "Testi çöz",
+    take: "Çöz ve karşılaştır",
     more: "Başka testler",
     questions: (n) => `${n} soru`,
     start: "Başla",
@@ -32,7 +32,7 @@ const COPY = {
     label: (test) => `${test}: result`,
     yours: "What will you get?",
     yoursBody: (n) => `${n} questions, a few minutes. You can share your result too.`,
-    take: "Take the test",
+    take: "Take it and compare",
     more: "More tests",
     questions: (n) => (n === 1 ? "1 question" : `${n} questions`),
     start: "Start",
@@ -95,7 +95,7 @@ export default async function SharedResultPage({ params }) {
           <p className="mt-2 text-lg">{copy.yoursBody(questionCount)}</p>
         </div>
         <Button asChild size="lg" variant="secondary" className="shrink-0">
-          <Link href={`/personality-test/${slug}`}>
+          <Link href={`/personality-test/${slug}#compare=${result.slug}`}>
             {copy.take}
             <ArrowRight aria-hidden="true" />
           </Link>

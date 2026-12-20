@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { getAllTests, getTestBySlug } from "@/lib/personality-test";
+import { coverCredits } from "@/lib/personality/cover-credits.mjs";
 import PersonalityTestClient from "./PersonalityTestClient";
 import { getLocalizedField } from "@/utils/localeUtils";
 import JsonLd from "@/components/JsonLd";
@@ -190,6 +191,7 @@ export default async function PersonalityTestPage({ params }) {
       <PersonalityTestClient
         slug={slug}
         initialTestData={test ? serializeForClient(test) : null}
+        coverCredit={coverCredits[test?.imageUrl] ?? null}
         moreTests={moreTests}
         resultSummaries={resultSummaries}
         faqItems={faqItems}

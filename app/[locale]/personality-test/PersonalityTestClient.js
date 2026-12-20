@@ -8,7 +8,8 @@ import { generateSlug } from "@/lib/slug";
 import { classifyTestCategory, TEST_CATEGORIES } from "@/lib/personality-seo";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/utils/localeUtils";
-import { Search, X } from "lucide-react";
+import { ArrowRight, Disc3, UsersRound, Search, X } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/page";
 import { MARKS, TestCard } from "@/components/personality/cards";
@@ -60,7 +61,8 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
   const [activeCategory, setActiveCategory] = useState("all");
 
   useEffect(() => {
-    if (initialTests.length > 0) return;
+    // Static tests are present even when the server could not read Firestore.
+    if (initialTests.some(test => !test.id.startsWith("editorial-"))) return;
 
     const fetchTests = async () => {
       try {
@@ -71,17 +73,17 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
         const testsQuery = query(collection(db, "personality_tests"), orderBy("order", "asc"));
         const querySnapshot = await getDocs(testsQuery);
 
-        setTests(
-          querySnapshot.docs.map((doc) => {
-            const data = doc.data();
-            return {
-              ...data,
-              id: doc.id,
-              slug: data.slug || generateSlug(data.title || ""),
-              questionCount: data.questionCount || data.questions?.length || 0,
-            };
-          })
-        );
+        const remote = querySnapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            ...data,
+            id: doc.id,
+            slug: data.slug || generateSlug(data.title || ""),
+            questionCount: data.questionCount || data.questions?.length || 0,
+          };
+        });
+        const remoteSlugs = new Set(remote.map(test => test.slug));
+        setTests([...initialTests.filter(test => !remoteSlugs.has(test.slug)), ...remote]);
       } catch (error) {
         console.error("Error fetching tests:", error);
       } finally {
@@ -158,6 +160,20 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
           </div>
         </div>
       </header>
+
+      <div className="grid divide-y divide-rule border-b border-rule sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        {[
+          ["tr-pop", Disc3, locale === "en" ? "TR-Pop quizzes" : "TR-Pop testleri"],
+          ["beni-ne-kadar-taniyorsun", UsersRound, locale === "en" ? "How well do you know me?" : "Beni ne kadar tanıyorsun?"],
+        ].map(([path, Icon, title]) => (
+          <Link key={path} href={`/personality-test/${path}`} prefetch={false}
+            className="group flex items-center gap-3 py-4 text-brand hover:underline focus-visible:outline-ring sm:pr-5 sm:last:pl-5">
+            <Icon aria-hidden="true" className="size-6 shrink-0" />
+            <span className="font-display text-xl font-bold">{title}</span>
+            <ArrowRight aria-hidden="true" className="ml-auto size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />
+          </Link>
+        ))}
+      </div>
 
       {!loading && tests.length > 0 && (
         <nav aria-label={copy.categoriesLabel} className="mt-6 flex flex-wrap gap-2">

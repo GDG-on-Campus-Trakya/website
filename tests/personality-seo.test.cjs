@@ -53,6 +53,78 @@ function loadPersonalitySeo() {
   return loadEsm('lib/personality-seo.js', { './personality-result': result });
 }
 
+test('each editorial cover links to a source and only declares a license with a matching link', async () => {
+  const { catalog } = await import('../lib/personality/catalog.mjs');
+  const { coverCredits } = await import('../lib/personality/cover-credits.mjs');
+  assert.deepEqual(Object.keys(coverCredits).sort(), catalog.map(({ data }) => data.imageUrl).sort());
+  for (const [file, credit] of Object.entries(coverCredits)) {
+    assert.ok(credit.title && credit.author, file);
+    assert.equal(new URL(credit.url).protocol, 'https:', file);
+    assert.equal(Boolean(credit.license), Boolean(credit.licenseUrl), file);
+    if (credit.licenseUrl) assert.equal(new URL(credit.licenseUrl).hostname, 'creativecommons.org');
+  }
+});
+
+test('editorial catalog has unique URLs, covers and achievable results', async () => {
+  const { catalog, combineTests } = await import('../lib/personality/catalog.mjs');
+  const { pickResult, findResult } = loadEsm('lib/personality-result.js', { './slug': loadEsm('lib/slug.js') });
+  const seo = loadPersonalitySeo();
+  assert.equal(catalog.length, 15);
+  assert.equal(catalog.filter(({ data }) => seo.isTrPop(data)).length, 8);
+  assert.equal(new Set(catalog.map(({ data }) => data.slug)).size, catalog.length);
+  const cms = { docId: 'cms', data: { ...catalog[0].data, title: 'Edit' } };
+  const merged = combineTests([cms]);
+  assert.equal(merged.length, catalog.length);
+  assert.equal(merged[0].data.title, 'Edit');
+  for (const { data } of catalog) {
+    assert.match(data.slug, /^[a-z0-9-]+$/);
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', data.imageUrl)));
+    assert.equal(data.questions.length, 8);
+    for (const { question, options } of data.questions) {
+      assert.ok(question && options.length >= 3 && options.length <= 4);
+      assert.equal(new Set(options.map(o => o.text)).size, options.length);
+      for (const { text, points } of options) {
+        assert.ok(text && Object.keys(points).length);
+        assert.ok(Object.keys(points).every(k => data.results[k]));
+      }
+    }
+    for (const key of Object.keys(data.results)) {
+      const choices = data.questions.map(q => q.options.findIndex(o => o.points[key]));
+      assert.ok(choices.every(i => i >= 0));
+      const winner = pickResult(data, choices);
+      assert.equal(winner.key, key);
+      assert.equal(findResult(data, winner.slug).key, key);
+    }
+  }
+});
+
+test('paired tests link back to each other and preserve the original Aura URL', async () => {
+  const { combineTests } = await import('../lib/personality/catalog.mjs');
+  const seo = loadPersonalitySeo();
+  const tests = combineTests(['hangi-aura-uyesisin', 'hangi-winx-karakterisin',
+    'hangi-harry-potter-karakterisin', 'hangi-hogwarts-binasina-aitsin'].map(slug => ({ data: { slug } })))
+    .map(entry => entry.data);
+  assert.equal(tests[0].title, 'Hangi Aura Kızısın?');
+  assert.equal(tests[0].slug, 'hangi-aura-uyesisin');
+  assert.equal(seo.pickRelatedTests(tests[1], tests)[0].slug, 'hangi-winx-gucune-sahipsin');
+  assert.equal(seo.pickRelatedTests(tests[2], tests)[0].slug, tests[3].slug);
+  assert.equal(seo.pickRelatedTests(tests[3], tests)[0].slug, tests[2].slug);
+});
+
+test('friend invites reject malformed codes and score only correct guesses', async () => {
+  const { preferences, readInvite, scoreGuesses } = await import('../lib/personality/friends.mjs');
+  for (const hash of ['', '#v1-000', '#v1-00000004', '#v2-00000000', '#v1-000000001']) {
+    assert.equal(readInvite(hash), null);
+  }
+  const key = readInvite('#v1-01230123');
+  for (const questions of Object.values(preferences)) {
+    assert.equal(questions.length, key.length);
+    assert.ok(questions.every(q => q.length === 5));
+  }
+  assert.equal(scoreGuesses(key, key), 8);
+  assert.equal(scoreGuesses(key, Array(8).fill(0)), 2);
+});
+
 test('personality-seo builds CTR-focused titles without club suffix bloat', () => {
   const seo = loadPersonalitySeo();
 

@@ -9,7 +9,10 @@ All personality tests at `https://www.gdgoncampustu.com/personality-test` are fr
 - [All Personality Tests](https://www.gdgoncampustu.com/personality-test): Full interactive directory across games, TV/movies, music & pop culture, tech & career, and lifestyle.
 - [Hangi Crush Üyesisin? - Kapsamlı Karakter Testi](https://www.gdgoncampustu.com/personality-test/hangi-crush-uyesisin-kapsamli-karakter-testi): Personality test for the 7-member Turkish pop boyband Crush.
 - [Hangi Radikal Üyesisin?](https://www.gdgoncampustu.com/personality-test/hangi-radikal-uyesisin): Personality test matching Yuşa, Yunus Emre, İbrahim, and Vedat.
-- [Hangi Aura Üyesisin?](https://www.gdgoncampustu.com/personality-test/hangi-aura-uyesisin): Personality test matching Aslı, Suzy, Meri, and Esra.
+- [Hangi Aura Kızısın?](https://www.gdgoncampustu.com/personality-test/hangi-aura-uyesisin): Personality test matching Aslı, Suzy, Meri, and Esra.
+- [TR-Pop testleri](https://www.gdgoncampustu.com/personality-test/tr-pop): Turkish pop quizzes covering nine groups, including Vibe, Perma, Anka, Mantra and Karma.
+- [Hangi TR-Pop Üyesisin?](https://www.gdgoncampustu.com/personality-test/hangi-tr-pop-uyesisin): Eight festival scenarios and nine possible matches.
+- [Beni ne kadar tanıyorsun?](https://www.gdgoncampustu.com/personality-test/beni-ne-kadar-taniyorsun): Create a friendship quiz and send a link so a friend can guess your choices.
 - [Hangi Winx Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-winx-karakterisin): 12-question Winx Club character test (Bloom, Stella, Flora, Tecna, Musa, Layla).
 - [Hangi League of Legends (LoL) Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-league-of-legends-karakterisin): League of Legends champion personality test.
 - [Hangi Valorant Controller Karakterisin?](https://www.gdgoncampustu.com/personality-test/hangi-valorant-controller-karakterisin): Valorant Controller agent test.
