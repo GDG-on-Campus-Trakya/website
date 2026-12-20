@@ -41,11 +41,13 @@ function toDataUrl(buffer, type) {
   return `data:${type};base64,${btoa(binary)}`;
 }
 
-// Satori draws PNG and JPEG only. Next's image optimizer turns WebP into JPEG for a client that
-// does not accept WebP, so every result picture goes through it.
+// Editorial images have a build-time JPEG. Keep the optimizer for older CMS pictures.
 async function loadImage(origin, src, width) {
   if (!src) return null;
   const attempts = [`${origin}/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`];
+  if (/^\/test-(covers|results)\/[a-z0-9-]+\.webp$/.test(src)) {
+    attempts.unshift(origin + '/og/personality' + src.replace(/\.webp$/, '.jpg'));
+  }
   if (src.startsWith('https://')) attempts.push(src);
   for (const url of attempts) {
     try {
