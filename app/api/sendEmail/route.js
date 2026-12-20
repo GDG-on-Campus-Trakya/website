@@ -2,7 +2,7 @@
 import 'server-only';
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { getFirestore } from "@/utils/firebaseAdmin";
+import { requireAdmin } from "@/middleware/adminAuthApp";
 import { logger } from "@/utils/logger";
 
 export const runtime = 'nodejs';
@@ -10,21 +10,17 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   try {
-    const { to, subject, text, html, adminEmail } = await request.json();
+    const auth = await requireAdmin(request);
+    if (auth instanceof NextResponse) return auth;
 
-    // Admin check
-    if (!adminEmail) {
-      return NextResponse.json({ message: "Admin email required for authorization" }, { status: 401 });
-    }
-
-    const firestore = getFirestore();
-    if (!firestore) {
-      return NextResponse.json({ message: "Server configuration error" }, { status: 500 });
-    }
-
-    const adminSnap = await firestore.doc(`admins/${adminEmail}`).get();
-    if (!adminSnap.exists) {
-      return NextResponse.json({ message: "Unauthorized: Invalid admin email" }, { status: 403 });
+    const { to, subject, text, html } = (await request.json().catch(() => null)) || {};
+    const recipients = Array.isArray(to) ? to : [to];
+    if (!recipients.length || !recipients.every(address =>
+      typeof address === "string" && /^[^\s@,;<>]+@[^\s@,;<>]+$/.test(address)
+    ) || typeof subject !== "string" || !subject.trim() || /[\r\n]/.test(subject)
+      || (text !== undefined && typeof text !== "string")
+      || (html !== undefined && typeof html !== "string") || (!text && !html)) {
+      return NextResponse.json({ message: "Invalid email fields" }, { status: 400 });
     }
 
     // Enhanced credential validation
@@ -40,18 +36,19 @@ export async function POST(request) {
       host: "smtp.gmail.com",
       port: 587,
       secure: false,
+      requireTLS: true,
+      disableFileAccess: true,
+      disableUrlAccess: true,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_APP_PASSWORD,
-      },
-      tls: {
-        rejectUnauthorized: false
       },
     });
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
-      to: Array.isArray(to) ? to.join(", ") : to,
+      // Do not expose the other attendees' addresses in each recipient's inbox.
+      ...(recipients.length === 1 ? { to: recipients[0] } : { bcc: recipients }),
       subject,
       text,
       html,
@@ -64,11 +61,10 @@ export async function POST(request) {
       { status: 200 }
     );
   } catch (error) {
-    logger.error("Email sending error:", error);
+    logger.error("Email sending error:", error.code || "SEND_FAILED");
     return NextResponse.json(
       {
-        message: "Failed to send email",
-        error: error.message
+        message: "Failed to send email"
       },
       { status: 500 }
     );

@@ -516,11 +516,12 @@ export default function AdminEventsPage() {
         throw new Error("Event not found");
       }
 
-      // Use the correct API route path
+      const idToken = await user.getIdToken();
       const response = await fetch("/api/sendEmail", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
           to: userEmails,
@@ -540,7 +541,6 @@ export default function AdminEventsPage() {
               <p>Best regards,<br>GDG On Campus Trakya Team</p>
             </div>
           `,
-          adminEmail: user.email, // Pass admin's email for verification
         }),
       });
 

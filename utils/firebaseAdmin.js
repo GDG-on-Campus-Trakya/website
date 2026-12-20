@@ -1,5 +1,9 @@
 import 'server-only';
-import admin from 'firebase-admin';
+import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth as authFor } from 'firebase-admin/auth';
+import { getDatabase as databaseFor } from 'firebase-admin/database';
+import { getFirestore as firestoreFor } from 'firebase-admin/firestore';
+import { getStorage as storageFor } from 'firebase-admin/storage';
 import { logger } from './logger';
 
 // Firebase Admin singleton
@@ -9,7 +13,8 @@ const initializeFirebaseAdmin = () => {
   if (firebaseAdmin) return firebaseAdmin;
   
   try {
-    if (admin.apps.length === 0) {
+    const existing = getApps().find(app => app.name === '[DEFAULT]');
+    if (!existing) {
       let credential;
       
       if (process.env.NODE_ENV === 'production') {
@@ -17,10 +22,10 @@ const initializeFirebaseAdmin = () => {
         if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
           // Method 1: Full JSON (Heroku, Railway, etc.)
           const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-          credential = admin.credential.cert(serviceAccount);
+          credential = cert(serviceAccount);
         } else if (process.env.FIREBASE_ADMIN_PRIVATE_KEY) {
           // Method 2: Individual env vars (Vercel, Netlify)
-          credential = admin.credential.cert({
+          credential = cert({
             projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
             clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
             privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY.replace(/\\n/g, '\n'),
@@ -33,15 +38,15 @@ const initializeFirebaseAdmin = () => {
         if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
           // Emulator mode
           logger.log('🔧 Using Firebase Emulator');
-          credential = admin.credential.applicationDefault();
+          credential = applicationDefault();
         } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
           // Service account file
           logger.log('🔧 Using service account file');
-          credential = admin.credential.applicationDefault();
+          credential = applicationDefault();
         } else if (process.env.FIREBASE_ADMIN_PRIVATE_KEY) {
           // Individual env vars (also support in development)
           logger.log('🔧 Using individual environment variables');
-          credential = admin.credential.cert({
+          credential = cert({
             projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
             clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
             privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY.replace(/\\n/g, '\n'),
@@ -56,7 +61,7 @@ const initializeFirebaseAdmin = () => {
         }
       }
       
-      firebaseAdmin = admin.initializeApp({
+      firebaseAdmin = initializeApp({
         credential,
         projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
         databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL || process.env.FIREBASE_DATABASE_URL,
@@ -64,7 +69,7 @@ const initializeFirebaseAdmin = () => {
       
       logger.log('✅ Firebase Admin initialized');
     } else {
-      firebaseAdmin = admin.apps[0];
+      firebaseAdmin = existing;
     }
     
     return firebaseAdmin;
@@ -93,24 +98,24 @@ const getFirebaseAdmin = () => {
 // Helper functions
 export const getAuth = () => {
   const app = getFirebaseAdmin();
-  return app ? admin.auth(app) : null;
+  return app ? authFor(app) : null;
 };
 
 export const getFirestore = () => {
   const app = getFirebaseAdmin();
-  return app ? admin.firestore(app) : null;
+  return app ? firestoreFor(app) : null;
 };
 
 /** The project's default Storage bucket, or null without Admin credentials or a bucket name. */
 export const getStorageBucket = () => {
   const app = getFirebaseAdmin();
   const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-  return app && bucketName ? admin.storage(app).bucket(bucketName) : null;
+  return app && bucketName ? storageFor(app).bucket(bucketName) : null;
 };
 
 export const getDatabase = () => {
   const app = getFirebaseAdmin();
-  return app ? admin.database(app) : null;
+  return app ? databaseFor(app) : null;
 };
 
 export const verifyIdToken = async (idToken) => {
