@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
+import { testRoute } from '@/i18n/test-routes.mjs';
 
 const BLOCKED_BOTS = [
   'semrush',
@@ -81,6 +82,11 @@ const PRIVATE_NO_STORE_PATHS =
   /^\/(?:en\/)?(?:admin|profile|tickets|quiz|poll|social\/upload)(?:\/|$)/;
 
 const handleI18nRouting = createMiddleware(routing);
+// Test metadata already declares the correct alternates for each translation.
+// next-intl's blanket Link header would also advertise untranslated /en/ URLs.
+const handleTestRouting = createMiddleware({
+  ...routing, localeDetection: false, localeCookie: false, alternateLinks: false
+});
 
 export function proxy(request) {
   const userAgent = request.headers.get('user-agent')?.toLowerCase() || '';
@@ -129,7 +135,13 @@ export function proxy(request) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
-  const response = handleI18nRouting(request);
+  const route = testRoute(pathname);
+  if (route === 'turkish' && pathname.startsWith('/en/')) {
+    const target = request.nextUrl.clone();
+    target.pathname = pathname.slice(3);
+    return NextResponse.redirect(target, 308);
+  }
+  const response = route ? handleTestRouting(request) : handleI18nRouting(request);
   response.headers.set('X-DNS-Prefetch-Control', 'on');
   if (NOINDEX_PATHS.test(pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');

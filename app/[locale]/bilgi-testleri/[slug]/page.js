@@ -5,6 +5,10 @@ import { Link } from '@/i18n/navigation';
 import { absoluteUrl, buildMetadata } from '@/lib/seo';
 import { categories, hub, quizzes } from '@/lib/knowledge/catalog.mjs';
 import { TestCard } from '@/components/personality/cards';
+import TestBreadcrumbs from '@/components/personality/TestBreadcrumbs';
+import { getAllTests } from '@/lib/personality-test';
+import { cleanTitle } from '@/lib/personality-seo';
+import { topicLink } from '@/lib/test-topics.mjs';
 import JsonLd from '@/components/JsonLd';
 import Quiz from './Quiz';
 
@@ -42,7 +46,7 @@ export async function generateMetadata({ params }) {
   const suffix = quiz.title.endsWith('?') ? ' — 10 Soruluk Bilgi Testi' : ' — 10 Soru';
   return buildMetadata({
     locale: 'tr', path: hub + '/' + slug, title: quiz.title + suffix, absoluteTitle: true,
-    description: quiz.description, image: quiz.imageUrl, noindex: locale !== 'tr', languages: false,
+    description: quiz.intro, image: quiz.imageUrl, noindex: locale !== 'tr', languages: false,
   });
 }
 
@@ -55,22 +59,25 @@ export default async function KnowledgeQuizPage({ params }) {
   const index = siblings.indexOf(quiz);
   const related = [...siblings.slice(index + 1), ...siblings.slice(0, index)].slice(0, 3);
   const category = categories[quiz.category];
+  const topic = topicLink('knowledge', slug);
+  const pair = quiz.personality && (await getAllTests()).find(item => item.slug === quiz.personality);
   const { sources, ...playable } = quiz;
   return (
     <div lang="tr" className="mx-auto w-full max-w-page px-gutter pb-16 pt-6 md:pt-8">
       <JsonLd data={{
-        '@context': 'https://schema.org', '@type': 'Quiz', name: quiz.title, description: quiz.description,
+        '@context': 'https://schema.org', '@type': 'Quiz', name: quiz.title, description: quiz.intro,
         inLanguage: 'tr', isAccessibleForFree: true, url: absoluteUrl('tr', hub + '/' + slug),
         image: new URL(quiz.imageUrl, absoluteUrl('tr', hub)).href, about: category,
         numberOfQuestions: quiz.questions.length, citation: sources,
       }} />
-      <nav aria-label="Bilgi testleri" className="mb-5 flex flex-wrap items-center gap-4 font-semibold">
-        <Link href={hub} className="inline-flex items-center gap-2 hover:underline">
-          <ArrowLeft aria-hidden="true" className="size-4" /> Tüm bilgi testleri
+      <TestBreadcrumbs items={[{ name: 'Bilgi testleri', path: hub }, { name: quiz.title, path: hub + '/' + slug }]} />
+      <Quiz key={slug} quiz={{ ...playable, personalityTitle: cleanTitle(pair?.title) }} />
+      <nav aria-label="İlgili testler" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 font-semibold text-brand">
+        <Link href={hub + '#' + quiz.category} className="inline-flex items-center gap-2 hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> {category} bilgi testleri
         </Link>
-        <Link href={hub + '#' + quiz.category} className="text-brand hover:underline">{category}</Link>
+        {topic && <Link href={topic.href} prefetch={false} className="hover:underline">{topic.title}</Link>}
       </nav>
-      <Quiz key={slug} quiz={playable} />
       <details className="mt-6 border-y border-rule py-4">
         <summary className="cursor-pointer font-semibold">Soruların kaynakları</summary>
         <ol className="ml-6 mt-3 list-decimal space-y-2 text-sm text-ink-2">

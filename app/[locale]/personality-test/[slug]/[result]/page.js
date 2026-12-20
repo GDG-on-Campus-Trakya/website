@@ -1,14 +1,15 @@
 /* Hallmark · genre: playful-editorial · personality tests share the home page exception (design.md)
  * A shared result: what someone got, then an invitation to take the test yourself.
  */
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { turkishTestUrl } from "@/i18n/test-routes.mjs";
 import { setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getAllTests, getTestBySlug } from "@/lib/personality-test";
 import { findResult } from "@/lib/personality-result";
-import { pickRelatedTests } from "@/lib/personality-seo";
+import { hasEnglishTranslation, pickRelatedTests } from "@/lib/personality-seo";
 import { baseUrl, buildMetadata } from "@/lib/seo";
 import { getLocalizedField } from "@/utils/localeUtils";
 import { ResultCard, TestCard } from "@/components/personality/cards";
@@ -61,16 +62,20 @@ export async function generateMetadata({ params }) {
     image: `${baseUrl}/api/personality-test/${encodeURIComponent(slug)}/${encodeURIComponent(resultSlug)}?locale=${locale}`,
     // A result is the test's page in another state; the test itself is what search should list.
     noindex: true,
+    languages: false,
   });
 }
 
-export default async function SharedResultPage({ params }) {
+export default async function SharedResultPage({ params, searchParams }) {
   const { locale, slug, result: resultSlug } = await params;
   setRequestLocale(locale);
   const copy = COPY[locale] || COPY.tr;
 
   const [{ test, result }, allTests] = await Promise.all([load(slug, resultSlug), getAllTests()]);
   if (!result) notFound();
+  if (locale === "en" && !hasEnglishTranslation(test)) {
+    redirect(turkishTestUrl(slug, resultSlug, await searchParams));
+  }
 
   const testTitle = getLocalizedField(test, "title", locale);
   const questionCount = test.questions?.length || 0;

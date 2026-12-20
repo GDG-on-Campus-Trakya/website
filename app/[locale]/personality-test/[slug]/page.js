@@ -1,7 +1,10 @@
 import { setRequestLocale } from "next-intl/server";
+import { redirect, notFound } from "next/navigation";
+import { turkishTestUrl } from "@/i18n/test-routes.mjs";
 import { getAllTests, getTestBySlug } from "@/lib/personality-test";
 import { coverCredits } from "@/lib/personality/cover-credits.mjs";
 import { knowledgeFor } from "@/lib/knowledge/catalog.mjs";
+import { topicLink } from "@/lib/test-topics.mjs";
 import PersonalityTestClient from "./PersonalityTestClient";
 import { getLocalizedField } from "@/utils/localeUtils";
 import JsonLd from "@/components/JsonLd";
@@ -87,13 +90,15 @@ export async function generateMetadata({ params }) {
   });
 }
 
-export default async function PersonalityTestPage({ params }) {
+export default async function PersonalityTestPage({ params, searchParams }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const isEnglish = locale === "en";
   const [test, allTests] = await Promise.all([getTestBySlug(slug), getAllTests()]);
 
-  const hasEn = test ? hasEnglishTranslation(test) : false;
+  if (!test) notFound();
+  const hasEn = hasEnglishTranslation(test);
+  if (isEnglish && !hasEn) redirect(turkishTestUrl(slug, null, await searchParams));
   const canonicalLocale = hasEn ? locale : "tr";
   const pageUrl = absoluteUrl(canonicalLocale, `/personality-test/${slug}`);
   const listUrl = absoluteUrl(locale, "/personality-test");
@@ -194,6 +199,7 @@ export default async function PersonalityTestPage({ params }) {
         initialTestData={test ? serializeForClient(test) : null}
         coverCredit={coverCredits[test?.imageUrl] ?? null}
         trivia={knowledgeFor(slug)}
+        topic={topicLink("personality", slug)}
         moreTests={moreTests}
         resultSummaries={resultSummaries}
         faqItems={faqItems}

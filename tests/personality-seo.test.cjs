@@ -162,6 +162,9 @@ test('friend invites reject malformed codes and score only correct guesses', asy
 
 test('personality-seo builds CTR-focused titles without club suffix bloat', () => {
   const seo = loadPersonalitySeo();
+  const aura = { slug: 'hangi-aura-uyesisin', title: 'Hangi Aura Kızısın?', intro: 'Hangi Aura üyesisin?' };
+  assert.match(seo.buildTestSeoTitle(aura, 'tr'), /^Hangi Aura Kızısın\?.*Aura Testi$/);
+  assert.equal(seo.buildTestSeoDescription(aura, 'tr'), aura.intro);
 
   const lol = {
     slug: 'hangi-league-of-legends-karakterisin',

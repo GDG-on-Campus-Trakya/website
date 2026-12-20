@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { testRoute } from "@/i18n/test-routes.mjs";
 
 const LANGUAGES = [
   { code: "tr", shortLabel: "TR", ariaKey: "switchToTurkish" },
@@ -14,6 +15,8 @@ export default function LanguageSwitcher({ mobile = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("nav");
+  const route = testRoute(pathname);
+  if (route === "turkish" || route === "personality") return null;
 
   const handleLocaleChange = (nextLocale) => {
     if (nextLocale === locale) return;

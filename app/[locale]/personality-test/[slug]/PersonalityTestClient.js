@@ -140,6 +140,7 @@ export default function PersonalityTestClient({
   initialTestData = null,
   coverCredit = null,
   trivia = null,
+  topic = null,
   moreTests = [],
   resultSummaries = [],
   faqItems = [],
@@ -336,12 +337,12 @@ export default function PersonalityTestClient({
   }
 
   const testTitle = getLocalizedField(testData, "title", locale);
-  const testDescription = getLocalizedField(testData, "description", locale);
+  const testDescription = (locale === "tr" && testData.intro) || getLocalizedField(testData, "description", locale);
   const knowledgeLink = trivia && (
-    <Link href={trivia.href} prefetch={false} className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-4">
+    <a href={trivia.href} hrefLang="tr" className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-4">
       {locale === "tr" ? "Bilgi testi" : "Trivia in Turkish"} · {trivia.title}
       <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-    </Link>
+    </a>
   );
 
   if (stage === "intro") {
@@ -351,7 +352,8 @@ export default function PersonalityTestClient({
         <div className="flex flex-wrap items-center gap-4">
           <BackLink label={copy.allTests} />
           {knowledgeLink}
-          {isTrPop(testData) && (
+          {topic && <a href={topic.href} hrefLang="tr" className="text-sm font-semibold text-brand hover:underline">{topic.title}</a>}
+          {isTrPop(testData) && topic?.href !== "/personality-test/tr-pop" && (
             <Link href="/personality-test/tr-pop" className="text-sm font-semibold text-brand hover:underline">
               {locale === "tr" ? "TR-Pop testleri" : "TR-Pop quizzes"}
             </Link>
@@ -363,9 +365,10 @@ export default function PersonalityTestClient({
               <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-2">
                 <Image
                   src={testData.imageUrl}
-                  alt={testTitle || ""}
+                  alt={testData.imageAlt || testTitle || ""}
                   fill
                   priority
+                  fetchPriority="high"
                   sizes="(min-width: 768px) 55vw, 100vw"
                   unoptimized={!canOptimizeImage(testData.imageUrl)}
                   className="object-cover"

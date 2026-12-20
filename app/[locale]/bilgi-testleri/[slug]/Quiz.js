@@ -13,7 +13,7 @@ function Photo({ quiz }) {
   return (
     <figure className="min-w-0">
       <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-3">
-        <Image src={quiz.imageUrl} alt={quiz.title} fill priority
+        <Image src={quiz.imageUrl} alt={quiz.imageAlt} fill priority fetchPriority="high"
           sizes="(min-width: 768px) 48vw, 100vw" className="object-contain" />
       </div>
       <ImageCredit credit={quiz.imageCredit} />
@@ -22,11 +22,11 @@ function Photo({ quiz }) {
 }
 
 function Pair({ quiz }) {
-  if (!quiz.personality) return null;
+  if (!quiz.personality || !quiz.personalityTitle) return null;
   return (
     <Link href={'/personality-test/' + quiz.personality} prefetch={false}
       className="mt-5 inline-flex items-center gap-2 font-semibold text-brand hover:underline">
-      İlgili kişilik testini çöz <ArrowRight className="size-4" aria-hidden="true" />
+      {quiz.personalityTitle} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
     </Link>
   );
 }
@@ -120,7 +120,7 @@ export default function Quiz({ quiz }) {
             <div>
               <p className="font-semibold text-ink-2">{total} soru · Yaklaşık 3 dakika</p>
               <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,4rem)] font-extrabold leading-[1.02] tracking-tight [overflow-wrap:anywhere]">{title}</h1>
-              <p className="mt-5 text-lg text-ink-2">{quiz.description}</p>
+              <p className="mt-5 text-lg text-ink-2">{quiz.intro}</p>
               <div className="mt-6">
                 <Button size="lg" onClick={start}>Teste başla <ArrowRight aria-hidden="true" /></Button>
               </div>

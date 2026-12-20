@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { TestCard } from '@/components/personality/cards';
+import TestBreadcrumbs from '@/components/personality/TestBreadcrumbs';
 import JsonLd from '@/components/JsonLd';
 import { absoluteUrl, buildMetadata } from '@/lib/seo';
 import { categories, hub, quizzes } from '@/lib/knowledge/catalog.mjs';
@@ -35,9 +36,13 @@ export default async function KnowledgePage({ params }) {
           })),
         },
       }} />
-      <Link href="/personality-test" className="inline-flex items-center gap-2 font-semibold hover:underline">
-        <ArrowLeft aria-hidden="true" className="size-4" /> Kişilik testleri
-      </Link>
+      <TestBreadcrumbs items={[{ name: title, path: hub }]} />
+      <div className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
+        <Link href="/personality-test" className="inline-flex items-center gap-2 hover:underline">
+          <ArrowLeft aria-hidden="true" className="size-4" /> Kişilik testleri
+        </Link>
+        <Link href="/testler" className="text-brand hover:underline">Konularına göre testler</Link>
+      </div>
       <header className="mb-8 mt-6">
         <h1 className="font-display text-[clamp(2.8rem,7vw,5.5rem)] font-extrabold leading-none tracking-tight">{title}</h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-2">{description}</p>

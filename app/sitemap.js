@@ -8,6 +8,7 @@ import { getAllTests } from '@/lib/personality-test';
 import { hasEnglishTranslation } from '@/lib/personality-seo';
 import { absoluteUrl, languageAlternates } from '@/lib/seo';
 import { hub, quizzes } from '@/lib/knowledge/catalog.mjs';
+import { topics, topicItems } from '@/lib/test-topics.mjs';
 
 export const revalidate = 3600;
 
@@ -49,6 +50,9 @@ export default async function sitemap() {
 
   return [
     ...STATIC_ROUTES.flatMap((route) => entriesFor(route)),
+    { url: absoluteUrl('tr', '/testler') },
+    ...topics.filter(topic => topicItems(topic, tests, quizzes).length > 1)
+      .map(({ slug }) => ({ url: absoluteUrl('tr', '/testler/' + slug) })),
     { url: absoluteUrl('tr', hub) },
     ...quizzes.map(({ slug }) => ({ url: absoluteUrl('tr', hub + '/' + slug) })),
     ...events.flatMap((event) =>
@@ -66,7 +70,7 @@ export default async function sitemap() {
         project.updatedAt || project.createdAt
       )
     ),
-    // Turkish-only tests stay out of /en/ in the sitemap so Google does not flag 34 duplicate pages.
+    // Only link English translations that exist.
     ...tests.flatMap((test) => {
       const path = `/personality-test/${test.slug}`;
       if (hasEnglishTranslation(test)) {

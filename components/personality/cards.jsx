@@ -2,6 +2,8 @@
  * Cards used by the test list, the test page and the shared result page.
  */
 import Image from "next/image";
+import DirectLink from "next/link";
+import { hasEnglishTranslation } from "@/lib/personality-seo";
 import { useLocale } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -37,8 +39,9 @@ export function ImageCredit({ credit, cover = false }) {
  * compact row (picture left, no description) so thirty-odd tests stay a short scroll.
  */
 export function TestCard({ test, title, description, questionsLabel, startLabel, index = 0, priority = false, href }) {
+  const CardLink = useLocale() === "en" && hasEnglishTranslation(test) ? Link : DirectLink;
   return (
-    <Link
+    <CardLink
       href={href ?? `/personality-test/${test.slug}`}
       prefetch={false}
       className="group flex h-full overflow-hidden rounded-lg bg-paper-2 transition-colors duration-micro ease-out hover:bg-paper-3 sm:flex-col"
@@ -48,7 +51,7 @@ export function TestCard({ test, title, description, questionsLabel, startLabel,
         {test.imageUrl ? (
           <Image
             src={test.imageUrl}
-            alt={title || ""}
+            alt={test.imageAlt || title || ""}
             fill
             sizes="(min-width: 1280px) 300px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 112px"
             priority={priority}
@@ -79,7 +82,7 @@ export function TestCard({ test, title, description, questionsLabel, startLabel,
           </span>
         </span>
       </span>
-    </Link>
+    </CardLink>
   );
 }
 

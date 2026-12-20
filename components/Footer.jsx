@@ -90,9 +90,11 @@ export default async function Footer() {
           <ul className="flex flex-wrap gap-x-6">
             {pageLinks.map((link) => (
               <li key={link.href}>
-                <IntentLink href={link.href} className={linkClass}>
+                {link.href === "/bilgi-testleri" ? (
+                  <a href={link.href} className={linkClass} hrefLang="tr">{link.label}</a>
+                ) : <IntentLink href={link.href} className={linkClass}>
                   {link.label}
-                </IntentLink>
+                </IntentLink>}
               </li>
             ))}
           </ul>

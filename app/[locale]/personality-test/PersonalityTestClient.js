@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/page";
 import { MARKS, TestCard } from "@/components/personality/cards";
+import DirectLink from "next/link";
 
 const COPY = {
   tr: {
@@ -166,18 +167,22 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
           ["/bilgi-testleri", Trophy, locale === "en" ? "Trivia quizzes (Turkish)" : "Bilgi testleri"],
           ["/personality-test/tr-pop", Disc3, locale === "en" ? "TR-Pop quizzes" : "TR-Pop testleri"],
           ["/personality-test/beni-ne-kadar-taniyorsun", UsersRound, locale === "en" ? "How well do you know me?" : "Beni ne kadar tanıyorsun?"],
-        ].map(([path, Icon, title]) => (
-          <Link key={path} href={path} prefetch={false}
+        ].map(([path, Icon, title]) => {
+          const TestLink = path === "/bilgi-testleri" ? DirectLink : Link;
+          return <TestLink key={path} href={path} prefetch={false}
             className="group flex items-center gap-3 py-4 text-brand hover:underline focus-visible:outline-ring md:px-4 md:first:pl-0 md:last:pr-0">
             <Icon aria-hidden="true" className="size-6 shrink-0" />
             <span className="font-display text-xl font-bold">{title}</span>
             <ArrowRight aria-hidden="true" className="ml-auto size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />
-          </Link>
-        ))}
+          </TestLink>;
+        })}
       </div>
 
+      <DirectLink href="/testler" prefetch={false} className="mt-5 inline-block font-bold text-brand hover:underline">
+        {locale === "en" ? "Quizzes by topic (Turkish)" : "Konularına göre testler"}
+      </DirectLink>
       {!loading && tests.length > 0 && (
-        <nav aria-label={copy.categoriesLabel} className="mt-6 flex flex-wrap gap-2">
+        <nav aria-label={copy.categoriesLabel} className="mt-4 flex flex-wrap gap-2">
           {TEST_CATEGORIES.filter((cat) => cat.key === "all" || (categoryCounts[cat.key] || 0) > 0).map(
             (cat) => {
               const isSelected = activeCategory === cat.key;
