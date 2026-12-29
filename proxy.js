@@ -135,6 +135,9 @@ export function proxy(request) {
     return new NextResponse('Not Found', { status: 404 });
   }
 
+  // Standalone players carry their own locale and must not set a language cookie.
+  if (pathname.startsWith('/embed/')) return NextResponse.next();
+
   const route = testRoute(pathname);
   if (route === 'turkish' && pathname.startsWith('/en/')) {
     const target = request.nextUrl.clone();

@@ -31,6 +31,8 @@ const plexMono = IBM_Plex_Mono({
   preload: false
 });
 
+export const documentFonts = `${bricolage.variable} ${plex.variable} ${plexMono.variable}`;
+
 // Canonical, hreflang and per-page OG/Twitter come from buildMetadata (lib/seo.js).
 // `alternates` set here would be replaced by any page that sets its own, and would
 // point every page without one at the home page.
@@ -122,7 +124,7 @@ export default function DocumentLayout({ children, locale }) {
   return (
     <html
       lang={locale}
-      className={`h-full ${bricolage.variable} ${plex.variable} ${plexMono.variable}`}
+      className={`h-full ${documentFonts}`}
     >
       <head>
         <JsonLd data={organizationLd} />

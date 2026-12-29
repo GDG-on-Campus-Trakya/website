@@ -61,11 +61,14 @@ test('each editorial cover links to a source and only declares a license with a 
     assert.ok(credit.title && credit.author, file);
     assert.equal(new URL(credit.url).protocol, 'https:', file);
     assert.equal(Boolean(credit.license), Boolean(credit.licenseUrl), file);
-    if (credit.licenseUrl) assert.equal(new URL(credit.licenseUrl).hostname, 'creativecommons.org');
+    if (credit.licenseUrl) {
+      const expected = credit.author === 'GDG Trakya · Lucide' ? 'lucide.dev' : 'creativecommons.org';
+      assert.equal(new URL(credit.licenseUrl).hostname, expected);
+    }
   }
 });
 
-test('all 84 editorial results have local pictures and preserve attribution when shared', async () => {
+test('all 143 editorial results have local pictures and preserve attribution when shared', async () => {
   const { catalog } = await import('../lib/personality/catalog.mjs');
   const { publicTest, findResult } = loadEsm('lib/personality-result.js', { './slug': loadEsm('lib/slug.js') });
   const images = new Set();
@@ -83,14 +86,15 @@ test('all 84 editorial results have local pictures and preserve attribution when
       assert.equal(new URL(credit.url).protocol, 'https:');
       if (credit.license) {
         assert.ok(item.imageSource.includes(credit.license));
-        assert.equal(new URL(credit.licenseUrl).hostname, 'creativecommons.org');
+        assert.equal(new URL(credit.licenseUrl).hostname,
+          credit.author === 'GDG Trakya · Lucide' ? 'lucide.dev' : 'creativecommons.org');
       }
       images.add(item.imageUrl);
       total++;
     }
   }
-  assert.equal(total, 84);
-  assert.equal(images.size, 78);
+  assert.equal(total, 143);
+  assert.equal(images.size, 114);
   const results = slug => catalog.find(({ data }) => data.slug === slug).data.results;
   assert.equal(results('hangi-tr-pop-uyesisin').meri.imageUrl, '/test-results/aura-meri.webp');
   assert.equal(results('hangi-winx-gucune-sahipsin').ates.imageUrl, '/test-results/winx-bloom.webp');
@@ -102,8 +106,8 @@ test('editorial catalog has unique URLs, covers and achievable results', async (
   const { catalog, combineTests } = await import('../lib/personality/catalog.mjs');
   const { pickResult, findResult } = loadEsm('lib/personality-result.js', { './slug': loadEsm('lib/slug.js') });
   const seo = loadPersonalitySeo();
-  assert.equal(catalog.length, 15);
-  assert.equal(catalog.filter(({ data }) => seo.isTrPop(data)).length, 8);
+  assert.equal(catalog.length, 30);
+  assert.equal(catalog.filter(({ data }) => seo.isTrPop(data)).length, 16);
   assert.equal(new Set(catalog.map(({ data }) => data.slug)).size, catalog.length);
   const cms = { docId: 'cms', data: { ...catalog[0].data, title: 'Edit' } };
   const merged = combineTests([cms]);
@@ -181,7 +185,7 @@ test('personality-seo builds CTR-focused titles without club suffix bloat', () =
     title: 'Hangi Crush Üyesisin? - Kapsamlı Karakter Testi',
     questionCount: 5,
   };
-  assert.equal(seo.buildTestSeoTitle(crush, 'tr'), 'Hangi Crush Üyesisin? - Kapsamlı Karakter Testi');
+  assert.equal(seo.buildTestSeoTitle(crush, 'tr'), 'Hangi Crush Üyesisin? 5 Soruluk Crush Testi');
 
   const medcezir = {
     slug: 'hangi-medcezir-karakterisin',

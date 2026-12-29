@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { redirect, notFound } from "next/navigation";
 import { turkishTestUrl } from "@/i18n/test-routes.mjs";
 import { getAllTests, getTestBySlug } from "@/lib/personality-test";
+import { canEmbed } from "@/lib/personality/embed.mjs";
 import { coverCredits } from "@/lib/personality/cover-credits.mjs";
 import { knowledgeFor } from "@/lib/knowledge/catalog.mjs";
 import { topicLink } from "@/lib/test-topics.mjs";
@@ -196,6 +197,7 @@ export default async function PersonalityTestPage({ params, searchParams }) {
       <JsonLd data={jsonLd} />
       <PersonalityTestClient
         slug={slug}
+        embedPageUrl={test.slug === slug && canEmbed(test) ? pageUrl : null}
         initialTestData={test ? serializeForClient(test) : null}
         coverCredit={coverCredits[test?.imageUrl] ?? null}
         trivia={knowledgeFor(slug)}

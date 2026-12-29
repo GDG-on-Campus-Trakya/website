@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useAuthState } from "@/lib/firebase/useAuthState";
+import QuizMetrics from "@/components/personality/QuizMetrics";
 import { auth, db } from "@/firebase";
 import { storage } from "@/lib/firebase/storage";
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "firebase/firestore";
@@ -651,6 +652,8 @@ export default function AdminPersonalityTestsPage() {
           </>
         }
       />
+
+      <QuizMetrics user={user} locale={locale} />
 
       {/* Search */}
       <div className="relative mb-6 max-w-md">

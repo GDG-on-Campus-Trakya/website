@@ -47,7 +47,7 @@ function ScoreActions({ quiz, score, reset }) {
         await navigator.clipboard.writeText(text + " " + url);
         setMessage("Puanın ve test bağlantın kopyalandı.");
       }
-      trackQuiz("quiz_share", quiz.slug, "knowledge");
+      trackQuiz(navigator.share ? "quiz_share" : "quiz_copy", quiz.slug, "knowledge");
     } catch (error) {
       if (error.name !== "AbortError") setMessage("Paylaşım açılamadı. Testin adresini tarayıcıdan kopyalayabilirsin.");
     }
@@ -59,7 +59,7 @@ function ScoreActions({ quiz, score, reset }) {
     try {
       const { saveScore } = await import("./saveScore");
       await saveScore(quiz, score);
-      trackQuiz("quiz_share", quiz.slug, "knowledge_card");
+      trackQuiz("quiz_download", quiz.slug, "knowledge_card");
     } catch {
       setMessage("Kart indirilemedi. Puanını bağlantıyla paylaşabilirsin.");
     } finally {

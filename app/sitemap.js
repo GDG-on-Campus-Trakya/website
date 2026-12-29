@@ -51,6 +51,7 @@ export default async function sitemap() {
   return [
     ...STATIC_ROUTES.flatMap((route) => entriesFor(route)),
     { url: absoluteUrl('tr', '/testler') },
+    { url: absoluteUrl('tr', '/sitene-test-ekle') },
     ...topics.filter(topic => topicItems(topic, tests, quizzes).length > 1)
       .map(({ slug }) => ({ url: absoluteUrl('tr', '/testler/' + slug) })),
     { url: absoluteUrl('tr', hub) },

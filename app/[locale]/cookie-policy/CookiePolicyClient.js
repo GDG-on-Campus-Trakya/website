@@ -29,7 +29,7 @@ const COPY = {
             title: "2.2. Analitik Teknolojiler",
             body:
               "Kullanım davranışını anonim düzeyde anlamamıza yardımcı olur. Tercihlere bağlı olarak sınırlandırılabilir.",
-            items: ["Vercel Analytics ile anonim performans ve kullanım ölçümü"],
+            items: ["Vercel Analytics ile anonim performans ve kullanım ölçümü", "Analitik izniyle Firestore’da test başına günlük başlatma, tamamlama, paylaşma, kopyalama ve indirme sayıları tutulur. Sayaçlara kimlik, cevap ve sonuç eklenmez."],
           },
           {
             title: "2.3. Fonksiyonel Teknolojiler",
@@ -129,7 +129,7 @@ const COPY = {
             title: "2.2. Analytics Technologies",
             body:
               "These help us understand usage behavior at an anonymous level and may be limited by preference.",
-            items: ["Anonymous usage and performance measurement through Vercel Analytics"],
+            items: ["Anonymous usage and performance measurement through Vercel Analytics", "With analytics consent, Firestore records daily totals per quiz for starts, completions, sharing, copies and downloads. Counters contain no identifiers, answers or results."],
           },
           {
             title: "2.3. Functional Technologies",

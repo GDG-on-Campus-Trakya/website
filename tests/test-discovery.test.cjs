@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 test('quiz routes use explicit URLs and preserve comparison query parameters', async () => {
   const { testRoute, turkishTestUrl } = await import('../i18n/test-routes.mjs');
   for (const prefix of ['', '/tr', '/en']) {
-    for (const path of ['/testler', '/testler/crush', '/bilgi-testleri', '/bilgi-testleri/aura']) {
+    for (const path of ['/sitene-test-ekle', '/testler', '/testler/crush', '/bilgi-testleri', '/bilgi-testleri/aura']) {
       assert.equal(testRoute(prefix + path), 'turkish');
     }
     for (const path of ['/personality-test', '/personality-test/tr-pop', '/personality-test/beni-ne-kadar-taniyorsun']) {
@@ -50,7 +50,7 @@ test('all current quiz landing pages have individual introductions and cover des
   const { editorial } = await import('../lib/personality/editorial.mjs');
   const { combineTests } = await import('../lib/personality/catalog.mjs');
   const all = [...Object.values(editorial), ...quizzes];
-  assert.equal(all.length, 84);
+  assert.equal(all.length, 99);
   assert.equal(new Set(all.map(item => item.intro)).size, all.length);
   for (const item of all) {
     assert.ok(item.imageAlt?.length > 10 && item.intro?.length > 60, item.slug || item.intro);

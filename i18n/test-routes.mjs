@@ -2,7 +2,7 @@
 // on a previous visit, a locale cookie or the browser's Accept-Language.
 export function testRoute(pathname) {
   const path = pathname.replace(/^\/(?:en|tr)(?=\/)/, '');
-  if (/^\/(?:bilgi-testleri|testler)(?:\/|$)/.test(path)) return 'turkish';
+  if (/^\/(?:bilgi-testleri|testler|sitene-test-ekle)(?:\/|$)/.test(path)) return 'turkish';
   if (!/^\/personality-test(?:\/|$)/.test(path)) return null;
   if (/^\/personality-test(?:\/(?:tr-pop|beni-ne-kadar-taniyorsun))?\/?$/.test(path)) return 'bilingual';
   return 'personality';

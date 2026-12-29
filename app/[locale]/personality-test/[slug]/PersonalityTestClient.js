@@ -13,7 +13,10 @@ import { canOptimizeImage } from "@/lib/images";
 import { findResult, pickResult } from "@/lib/personality-result";
 import { isTrPop } from "@/lib/personality-seo";
 import { trackQuiz } from "@/lib/personality/analytics";
-import { ArrowLeft, ArrowRight, Check, Download, Link2, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Link2, Share2 } from "lucide-react";
+import AnswerOptions from "@/components/personality/AnswerOptions";
+import { GroupStart, GroupRound } from "@/components/personality/GroupRound";
+import EmbedQuiz from "@/components/personality/EmbedQuiz";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/page";
 import { ImageCredit, MARKS, ResultCard, TestCard } from "@/components/personality/cards";
@@ -92,20 +95,12 @@ const COPY = {
   },
 };
 
-// Answer tiles keep the quiz order and letters: red, blue, yellow, green.
-const OPTION_TILES = [
-  "bg-mark-red text-brand-ink",
-  "bg-mark-blue text-brand-ink",
-  "bg-mark-yellow text-ink",
-  "bg-mark-green text-brand-ink",
-];
 const BORDER_MARKS = [
   "border-mark-blue",
   "border-mark-red",
   "border-mark-yellow",
   "border-mark-green",
 ];
-const LETTERS = ["A", "B", "C", "D"];
 const KEYS = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
 
 // Third-party brand colours stay inline; nothing else on this page uses a raw colour.
@@ -137,6 +132,7 @@ function BackLink({ label }) {
 
 export default function PersonalityTestClient({
   slug,
+  embedPageUrl = null,
   initialTestData = null,
   coverCredit = null,
   trivia = null,
@@ -158,6 +154,7 @@ export default function PersonalityTestClient({
   const [story, setStory] = useState({ status: "idle", blob: null });
   const [shareStatus, setShareStatus] = useState(null);
   const [canNativeShare, setCanNativeShare] = useState(false);
+  const [group, setGroup] = useState(null);
   const [friend, setFriend] = useState(null);
 
   const topRef = useRef(null);
@@ -227,7 +224,13 @@ export default function PersonalityTestClient({
 
   const finish = (finalAnswers) => {
     const picked = pickResult(testData, finalAnswers);
-    trackQuiz("quiz_complete", slug);
+    trackQuiz("quiz_complete", slug, group ? "group" : undefined);
+    if (group) {
+      setGroup({ ...group, results: [...group.results, picked] });
+      setAnswers([]);
+      go("group", 0);
+      return;
+    }
     setResult(picked);
     setStory({ status: "idle", blob: null });
     setShareStatus(null);
@@ -251,7 +254,7 @@ export default function PersonalityTestClient({
       }, 220);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [answers, current, stage, total]
+    [answers, current, stage, total, group]
   );
 
   useEffect(() => {
@@ -305,8 +308,10 @@ export default function PersonalityTestClient({
     return promise;
   }, [result, slug, locale, storyKey]);
 
-  const restart = () => {
-    trackQuiz("quiz_start", slug);
+  const restart = () => startRound(null);
+  const startRound = round => {
+    setGroup(round);
+    trackQuiz("quiz_start", slug, round ? "group" : undefined);
     setAnswers([]);
     setResult(null);
     if (testPath.current) window.history.replaceState(null, "", testPath.current);
@@ -344,6 +349,11 @@ export default function PersonalityTestClient({
       <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
     </a>
   );
+
+  if (stage === "group" && group) {
+    return <GroupRound {...group} slug={slug} locale={locale} title={testTitle} topRef={topRef} headingRef={headingRef}
+      next={() => startRound(group)} exit={() => { setGroup(null); go("intro", 0); }} />;
+  }
 
   if (stage === "intro") {
     const minutes = Math.max(1, Math.round(total / 5));
@@ -414,6 +424,10 @@ export default function PersonalityTestClient({
                 ? (locale === "tr" ? "Bitirdiğinde arkadaşının sonucuyla kendi sonucunu yan yana göreceksin." : "Finish to see your result alongside your friend’s.")
                 : `${copy.freeNoSignup} — ${copy.startHint}`}
             </p>
+            {!friend && <GroupStart locale={locale} start={size => startRound({ size, results: [] })} />}
+            {embedPageUrl && (
+              <EmbedQuiz pageUrl={embedPageUrl} slug={slug} title={testTitle} locale={locale} />
+            )}
           </div>
         </div>
 
@@ -428,7 +442,7 @@ export default function PersonalityTestClient({
                   {copy.outcomesIntro(resultSummaries.length)}
                 </p>
               </div>
-              <Button variant="outline" onClick={() => go("questions", 0)}>
+              <Button variant="outline" onClick={restart}>
                 {copy.startNow}
                 <ArrowRight aria-hidden="true" />
               </Button>
@@ -737,7 +751,7 @@ export default function PersonalityTestClient({
       </div>
 
       <div key={current} className="animate-in fade-in-0 slide-in-from-right-4 duration-short">
-        <p className="mt-10 font-outlier text-sm text-muted-foreground md:mt-14">{copy.question(current + 1, total)}</p>
+        <p className="mt-10 font-outlier text-sm text-muted-foreground md:mt-14">{group && (locale === "tr" ? `Oyuncu ${group.results.length + 1}/${group.size} · ` : `Player ${group.results.length + 1}/${group.size} · `)}{copy.question(current + 1, total)}</p>
         <h2
           id="question-title"
           ref={headingRef}
@@ -747,35 +761,7 @@ export default function PersonalityTestClient({
           {question.question}
         </h2>
 
-        <div role="group" aria-labelledby="question-title" className="mt-8 grid gap-3 md:grid-cols-2">
-          {question.options.map((option, index) => {
-            const isChosen = chosen === index;
-            return (
-              <button
-                key={index}
-                type="button"
-                aria-pressed={isChosen}
-                onClick={() => choose(index)}
-                className={`group flex min-h-[4.5rem] items-stretch overflow-hidden rounded-lg text-left transition-colors duration-micro ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                  isChosen ? "bg-paper-3 ring-2 ring-inset ring-ink" : "bg-paper-2 hover:bg-paper-3"
-                }`}
-              >
-                <span
-                  className={`flex w-14 shrink-0 items-center justify-center font-display text-2xl font-extrabold ${OPTION_TILES[index % 4]}`}
-                  aria-hidden="true"
-                >
-                  {LETTERS[index] || index + 1}
-                </span>
-                <span className="flex min-w-0 flex-1 items-center px-4 py-3 text-lg font-semibold leading-snug">
-                  {option.text}
-                </span>
-                <span className="flex w-10 shrink-0 items-center justify-center" aria-hidden="true">
-                  {isChosen && <Check className="h-5 w-5" />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <AnswerOptions options={question.options} chosen={chosen} choose={choose} />
       </div>
 
       <div className="mt-8 flex min-h-control items-center justify-between gap-4">

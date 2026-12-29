@@ -158,9 +158,10 @@ const nextConfig = {
 
     return [
       ...longCache,
-      // Genel güvenlik ve CSP
+      // Only the standalone, read-only quiz player may be framed by publishers.
+      // Keep the two matchers disjoint so browsers never receive competing policies.
       {
-        source: "/(.*)",
+        source: "/:path((?!embed/(?:tr|en)/[a-z0-9-]+/?$).*)",
         headers: [
           // Content Security Policy
           {
@@ -185,6 +186,31 @@ const nextConfig = {
             key: "X-Frame-Options",
             value: "SAMEORIGIN",
           },
+        ],
+      },
+      {
+        source: "/embed/:locale(tr|en)/:slug([a-z0-9-]+)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data:",
+              "object-src 'none'",
+              "base-uri 'none'",
+              "form-action 'none'",
+              "frame-src 'none'",
+              "frame-ancestors 'self' https:" + (process.env.NODE_ENV === "development" ? " http://localhost:* http://127.0.0.1:*" : ""),
+            ].join("; "),
+          },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/(.*)",
+        headers: [
           // Prevent MIME sniffing
           {
             key: "X-Content-Type-Options",

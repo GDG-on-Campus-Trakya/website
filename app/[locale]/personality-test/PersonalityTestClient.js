@@ -8,7 +8,7 @@ import { generateSlug } from "@/lib/slug";
 import { classifyTestCategory, TEST_CATEGORIES } from "@/lib/personality-seo";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/utils/localeUtils";
-import { ArrowRight, Disc3, UsersRound, Search, Trophy, X } from "lucide-react";
+import { ArrowRight, CodeXml, Disc3, UsersRound, Search, Trophy, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/page";
@@ -162,13 +162,14 @@ export default function PersonalityTestClient({ initialTests = [], faqItems = []
         </div>
       </header>
 
-      <div className="grid divide-y divide-rule border-b border-rule md:grid-cols-3 md:divide-x md:divide-y-0">
+      <div className="grid divide-y divide-rule border-b border-rule md:grid-cols-2 lg:grid-cols-4 md:divide-x md:divide-y-0">
         {[
           ["/bilgi-testleri", Trophy, locale === "en" ? "Trivia quizzes (Turkish)" : "Bilgi testleri"],
           ["/personality-test/tr-pop", Disc3, locale === "en" ? "TR-Pop quizzes" : "TR-Pop testleri"],
           ["/personality-test/beni-ne-kadar-taniyorsun", UsersRound, locale === "en" ? "How well do you know me?" : "Beni ne kadar tanıyorsun?"],
+          ["/sitene-test-ekle", CodeXml, locale === "en" ? "Embed a quiz (Turkish)" : "Sitene test ekle"],
         ].map(([path, Icon, title]) => {
-          const TestLink = path === "/bilgi-testleri" ? DirectLink : Link;
+          const TestLink = ["/bilgi-testleri", "/sitene-test-ekle"].includes(path) ? DirectLink : Link;
           return <TestLink key={path} href={path} prefetch={false}
             className="group flex items-center gap-3 py-4 text-brand hover:underline focus-visible:outline-ring md:px-4 md:first:pl-0 md:last:pr-0">
             <Icon aria-hidden="true" className="size-6 shrink-0" />
